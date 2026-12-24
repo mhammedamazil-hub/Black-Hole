@@ -41,7 +41,7 @@ jobs:
           head -c 300 /tmp/ia.json >> "$LOG" 2>&1; echo >> "$LOG"
           curl -s --max-time 30 "https://archive.org/advancedsearch.php?q=%22XWv1Ajc3tfU%22&fl%5B%5D=identifier&rows=10&output=json" -o /tmp/ia2.json
           jq -r '.response.docs[].identifier' /tmp/ia2.json >> "$LOG" 2>&1
-          for item in "$VID" $(jq -r '.response.docs[].identifier' /tmp/ia2.json 2>/dev/null | head -5); do
+          for item in "youtube-$VID" "$VID" $(jq -r '.response.docs[].identifier' /tmp/ia2.json 2>/dev/null | head -5); do
             [ -z "$item" ] && continue
             curl -s --max-time 30 "https://archive.org/metadata/$item" -o /tmp/iaitem.json
             echo "item $item files:" >> "$LOG"
@@ -213,19 +213,16 @@ jobs:
             done
           fi
 
+          if [ $ok -eq 1 ] && [ -s /tmp/tutorial.mp4 ]; then
+            echo "--- extracting frames from video ---" >> "$LOG"
+            ffmpeg -y -v error -i /tmp/tutorial.mp4 -vf "fps=1/10,scale=854:-1" -q:v 6 tutorial-frames/f%04d.jpg
+            echo "frames extracted: $(ls tutorial-frames/*.jpg 2>/dev/null | wc -l)" >> "$LOG"
+            ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 /tmp/tutorial.mp4 >> "$LOG" 2>&1
+          fi
           echo "--- final server log ---" >> "$LOG"; tail -10 /tmp/potserver.log >> "$LOG" 2>&1
           echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
-
-      - name: Extract frames every 10 seconds (video path)
-        if: steps.dl.outputs.ok == '1'
-        run: |
-          if [ -s /tmp/tutorial.mp4 ]; then
-            ffmpeg -y -v error -i /tmp/tutorial.mp4 -vf "fps=1/10,scale=854:-1" -q:v 6 tutorial-frames/f%04d.jpg
-          fi
-          echo "frames: $(ls tutorial-frames/*.jpg 2>/dev/null | wc -l)" >> tutorial-frames/DOWNLOAD_LOG.txt
-          du -sh tutorial-frames >> tutorial-frames/DOWNLOAD_LOG.txt
 
       - name: Commit frames (or download log) to branch
         if: always()
