@@ -1,12 +1,32 @@
+--- invidious dynamic instances ---
+yt.chocolatemoo53.com
+=== invidious yt.chocolatemoo53.com ===
+no json/title
+--- bgutil PO provider build ---
 Defaulting to user installation because normal site-packages is not writeable
 Collecting yt-dlp
   Downloading yt_dlp-2026.12.12-py3-none-any.whl.metadata (185 kB)
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 54.4 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 85.0 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
 Successfully installed bgutil-ytdlp-pot-provider-2.0.2 yt-dlp-2026.12.12
 Cloning into '/home/runner/bgutil-ytdlp-pot-provider'...
+=== yt-dlp player_client=web (PO) ===
+[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
+[youtube] XWv1Ajc3tfU: Downloading webpage
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+exit=1
+=== yt-dlp player_client=android (PO) ===
+[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
+[youtube] XWv1Ajc3tfU: Downloading webpage
+[youtube] XWv1Ajc3tfU: Downloading android player API JSON
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+exit=1
+success=0
+ls: cannot access '/tmp/tutorial.mp4': No such file or directory
