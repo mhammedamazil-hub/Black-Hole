@@ -5,7 +5,7 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 64.3 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 145.4 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
@@ -33,20 +33,34 @@ npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
 npm warn EBADENGINE }
 npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
 
-added 320 packages in 4s
+added 320 packages in 3s
 npmci rc=0
+--- package scripts ---
+{
+  "lint": "npx eslint --max-warnings=0 src/",
+  "lint-fix": "npx eslint --fix --max-warnings=0 src/",
+  "format": "npx prettier --write 'src/**/*.{js,ts}'"
+}
 npm error Missing script: "build"
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_32_47_182Z-debug-0.log
-build rc=1
-ls: cannot access 'build': No such file or directory
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_33_45_222Z-debug-0.log
+npm-build rc=1
+tsc rc=0
+generate_once.js
+generate_once.js.map
+main.js
+main.js.map
+session_manager.js
+session_manager.js.map
+utils.js
+utils.js.map
 === yt-dlp player_client=web (PO) ===
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=web', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
 [debug] JS runtimes: none
@@ -55,17 +69,17 @@ ls: cannot access 'build': No such file or directory
 [debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
 [debug] Loaded 1748 extractors
 [debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-node] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/build/generate_once.js
 [debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
 [debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
-[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external, unavailable), bgutil:script-deno-2.0.2 (external, unavailable)
+[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
-        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
+WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
+[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
+[youtube] XWv1Ajc3tfU: Downloading web player API JSON
 [debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
@@ -82,7 +96,7 @@ exit=1
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=android', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
 [debug] JS runtimes: none
@@ -91,15 +105,16 @@ exit=1
 [debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
 [debug] Loaded 1748 extractors
 [debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-node] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/build/generate_once.js
 [debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
 [debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
-[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external, unavailable), bgutil:script-deno-2.0.2 (external, unavailable)
+[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
+WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
+[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
 [youtube] XWv1Ajc3tfU: Downloading android player API JSON
 [debug] [youtube] XWv1Ajc3tfU: android player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
