@@ -91,3 +91,59 @@ Acceptance criteria (against reference frames above): textured
 halo bands above/below silhouette; thin cropped diagonal disk;
 hairline photon ring; pure-black interior; arc streaks visible in
 disk and halo; front disk only in lower third; no colour wash.
+
+---
+
+## Resolution (experiments E9–E42)
+
+The missing halo was caused by two implementation bugs in the V1 scene,
+not by the tutorial method itself. Both are fixed in the current code:
+
+1. **IOR gradient source was instance-local.** The lens material drove
+   IOR from Texture Coordinate "Object" Length. On Geometry-Nodes
+   realised instances that returns the *source instance's* local
+   coordinates (≈1 on every shell), so the IOR gradient vanished and
+   no bending occurred. Fixed by driving Length from Geometry
+   Position (world), rescaled by `1/lens_scale` to the Lens object's
+   local units (`materials.py`). Proven by `diag-glass.png` (solid
+   sphere bends correctly) vs the straight-through shells before.
+2. **Bounce starvation.** The tutorial's transmission/total = 2×shells
+   truncates rays inside the lens on Blender 4.x (each shell crossing
+   consumes several bounces). The scene now uses 8×shells
+   (`rendering.py`, `validate.py`, tests updated).
+
+With those fixed, the remaining work was lens-mapping calibration.
+Radius-band landing maps (stand-in plane emissive by radius) showed
+the reference mapping: silhouette (disk-hole landings) to ρ≈0.62 of
+the lens disc, hairline ring just inside it, and the back disk
+annulus spread across the outer disc — *only* for a much weaker IOR
+coefficient than V1 used (0.055 vs 0.4 in our parameterisation, at
+32 shells). Stronger settings either fold the annulus into a thin
+caustic arc at the disc edge or over-bend into a "glass marble"
+image of the rim inside the disc. A smooth GRIN profile at 64 shells
+also marbles; the tutorial-shaped profile at 32 shells matches.
+
+Reference proportions were measured from Alaskan FX's Gumroad
+product renders (pixel profiles): black silhouette ≈62% of lens-disc
+diameter, hairline at ≈56%, halo band ≈38% of disc radius at top,
+front band crossing ≈15% of disc radius below centre, disk major
+axis tilted ≈6° (roll), ellipse openness ⇒ elevation ≈6°, disc
+diameter ≈ frame height ⇒ distance ≈85 at 300 mm, silhouette centre
+at x≈0.72 of frame width (camera shift_x −0.20). The final defaults
+in `build_blackhole.py` implement exactly this.
+
+Progression of key renders (in `project/experiments/`): E9 first
+correct ring after the two bug fixes; E28/E29 first Gumroad-shaped
+halo (thick band, navy interior); E35/E41/E42 final tuning
+(curve/texture/framing). Remaining known gaps vs the reference:
+band texture reads smoother/grooved (per-shell fold lines at
+32 shells) where the reference shows irregular streaks, and the
+front band's streak contrast is lower. Structure, proportions,
+colours and framing now match the reference renders.
+
+**Provenance honesty:** the original tutorial video frames could
+still not be retrieved in the sandbox (YouTube egress blocked;
+yt-dlp fails on all clients). Validation is against Alaskan FX's
+own Gumroad product renders of the tutorial project file, which
+show the same scene the tutorial builds. Exact frame-by-frame
+acceptance against the video itself still requires the video file.

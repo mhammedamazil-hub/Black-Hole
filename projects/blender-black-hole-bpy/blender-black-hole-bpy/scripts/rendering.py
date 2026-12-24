@@ -41,9 +41,14 @@ def setup_render(scene, *, engine="CYCLES", device="CPU", samples=128,
         cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
-    # tutorial: transmission and total must cover every shell twice over
-    cycles.max_bounces = 2 * int(shell_count)
-    cycles.transmission_bounces = 2 * int(shell_count)
+    # Tutorial: transmission/total = 2 x shells (128 for 64).  On
+    # Blender 4.x that is NOT enough: each shell crossing consumes
+    # several bounces (refraction + Fresnel reflection paths), and
+    # rays terminate inside the lens (verified experimentally in v2:
+    # 32 shells straight at 64 bounces, correct bending at 512).
+    # Use 8 x shells so every interface can be traversed.
+    cycles.max_bounces = 8 * int(shell_count)
+    cycles.transmission_bounces = 8 * int(shell_count)
     cycles.volume_bounces = 4
     cycles.volume_step_rate = volume_step_rate        # tutorial: 0.1
     cycles.volume_max_steps = volume_max_steps        # tutorial: 64

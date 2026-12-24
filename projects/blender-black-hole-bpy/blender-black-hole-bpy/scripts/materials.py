@@ -293,7 +293,8 @@ def build_spiraling_group(spherical, cartesian):
 # --------------------------------------------------------------------------- #
 def make_lens_material(shell_count=64, halo_from_min=2.37, halo_from_max=4.0,
                        halo_to_max=1.35, ior_subtract=1.4, ior_power=-0.5,
-                       ior_multiplier=2.8):
+                       ior_multiplier=2.8, ior_coefficient=None,
+                       facing_min=0.55, ior_bend_offset=0.55, length_scale=1.0):
     """Refraction shells.
 
     Tutorial chain (constants as narrated): Object coords -> Vector Math
@@ -317,12 +318,22 @@ def make_lens_material(shell_count=64, halo_from_min=2.37, halo_from_max=4.0,
     refraction.inputs["Roughness"].default_value = 0.0
     _link(tree, refraction, "BSDF", out, "Surface")
 
-    coord = tree.nodes.new("ShaderNodeTexCoord")
-    coord.location = (-900, 200)
+    # Length source: Geometry Position (world), rescaled to the Lens
+    # object's local units.  Texture Coordinate "Object" does NOT work
+    # here: on Geometry-Nodes realised instances it returns the source
+    # instance's local coordinates (~1 on every shell), which makes the
+    # IOR gradient vanish (verified experimentally, v2 diag-ior-length).
+    geom = tree.nodes.new("ShaderNodeNewGeometry")
+    geom.location = (-1100, 200)
+    scale_vec = tree.nodes.new("ShaderNodeVectorMath")
+    scale_vec.operation = "SCALE"
+    scale_vec.location = (-920, 200)
+    scale_vec.inputs["Scale"].default_value = length_scale
+    _link(tree, geom, "Position", scale_vec, 0)
     length = tree.nodes.new("ShaderNodeVectorMath")
     length.operation = "LENGTH"
     length.location = (-700, 200)
-    _link(tree, coord, "Object", length, 0)
+    _link(tree, scale_vec, "Vector", length, 0)
 
     sub = add_math(tree, "SUBTRACT", (-500, 200), value2=ior_subtract)
     _link(tree, length, "Value", sub, 0)
@@ -333,10 +344,11 @@ def make_lens_material(shell_count=64, halo_from_min=2.37, halo_from_max=4.0,
     # Clean normalisation of the narrated chain (see module docstring):
     #   excess = (bend - 0.55) * (2.8/11)  ->  IOR 2.0 at the horizon,
     #   ~1.12 at the halo inner edge (L=2.37), ~1.01 at the outer shell.
-    offset = add_math(tree, "SUBTRACT", (-50, 200), value2=0.55)
+    offset = add_math(tree, "SUBTRACT", (-50, 200), value2=ior_bend_offset)
     _link(tree, power, "Value", offset, 0)
     multiply = add_math(tree, "MULTIPLY", (100, 200),
-                        value2=ior_multiplier / 7.0)
+                        value2=(ior_coefficient if ior_coefficient is not None
+                                else ior_multiplier / 7.0))
     _link(tree, offset, "Value", multiply, 0)
 
     # facing ramp: kill the excess IOR at grazing silhouettes
@@ -346,7 +358,7 @@ def make_lens_material(shell_count=64, halo_from_min=2.37, halo_from_max=4.0,
     ramp = tree.nodes.new("ShaderNodeValToRGB")
     ramp.location = (0, -250)
     ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (0.55, 0.55, 0.55, 1.0)
+    ramp.color_ramp.elements[0].color = (facing_min,) * 3 + (1.0,)
     ramp.color_ramp.elements[1].position = 1.0
     ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     _link(tree, layer, "Facing", ramp, "Fac")
@@ -462,7 +474,10 @@ def _disk_masks(tree, x, coord, thickness_group, thickness_value,
 
 def _noise_detail(tree, x, coord, spiraling_group, offset, z_compress,
                   large_scale, large_detail, small_scale, small_detail,
-                  contrast, floor_add, spiral_amount=1.0):
+                  contrast, floor_add, spiral_amount=1.0,
+                  spherical_group=None, noise_mode="cartesian",
+                  polar_radius_scale=3.0, polar_phi_scale=0.35,
+                  polar_theta_scale=6.0):
     """Large x small noise on spiralled coordinates (tutorial detail stack)."""
     spiral = tree.nodes.new("ShaderNodeGroup")
     spiral.node_tree = spiraling_group
@@ -473,7 +488,37 @@ def _noise_detail(tree, x, coord, spiraling_group, offset, z_compress,
     _link(tree, coord, "Object", spiral, "Vector")
 
     vec = spiral
-    if z_compress != 1.0:
+    if noise_mode == "polar" and spherical_group is not None:
+        # Arc-streak sampling (v2 experiment E3): feed noise with
+        # (radius*pr, phi*pp, (theta-pi/2)*pt).  Small pp stretches
+        # features along the orbit into long arcs; pr keeps radial
+        # banding thin.  Phi offset pi/2 puts the atan2 seam on the
+        # far side (+Y), hidden behind the silhouette.
+        sph = tree.nodes.new("ShaderNodeGroup")
+        sph.node_tree = spherical_group
+        sph.location = (x + 80, -180)
+        _link(tree, vec, "Vector", sph, "Vector")
+        r_mul = add_math(tree, "MULTIPLY", (x + 240, -120),
+                         value2=polar_radius_scale)
+        _link(tree, sph, "Radius", r_mul, 0)
+        phi_off = add_math(tree, "ADD", (x + 240, -220),
+                           value2=1.5708 + offset)
+        _link(tree, sph, "Phi", phi_off, 0)
+        phi_mul = add_math(tree, "MULTIPLY", (x + 380, -220),
+                           value2=polar_phi_scale)
+        _link(tree, phi_off, "Value", phi_mul, 0)
+        th_c = add_math(tree, "SUBTRACT", (x + 240, -320), value2=1.5708)
+        _link(tree, sph, "Theta", th_c, 0)
+        th_mul = add_math(tree, "MULTIPLY", (x + 380, -320),
+                          value2=polar_theta_scale * z_compress)
+        _link(tree, th_c, "Value", th_mul, 0)
+        comb = tree.nodes.new("ShaderNodeCombineXYZ")
+        comb.location = (x + 500, -220)
+        _link(tree, r_mul, "Value", comb, "X")
+        _link(tree, phi_mul, "Value", comb, "Y")
+        _link(tree, th_mul, "Value", comb, "Z")
+        vec = comb
+    elif z_compress != 1.0:
         # tutorial compresses the noise Z axis (x6 for the absorption stack)
         scaled = tree.nodes.new("ShaderNodeVectorMath")
         scaled.operation = "MULTIPLY"
@@ -524,8 +569,9 @@ def make_accretion_material(cfg):
     coord = tree.nodes.new("ShaderNodeTexCoord")
     coord.location = (-1600, 300)
 
-    radial_curve = [(0.0, 0.0), (0.08, 0.55), (0.2, 1.0), (0.5, 0.45),
-                    (0.85, 0.12), (1.0, 0.0)]
+    radial_curve = cfg.get("radial_curve",
+                           [(0.0, 0.0), (0.08, 0.55), (0.2, 1.0), (0.5, 0.45),
+                            (0.85, 0.12), (1.0, 0.0)])
     em_mask, _length, radial_map = _disk_masks(
         tree, 0, coord, thickness_group,
         thickness_value=cfg.get("emission_thickness", 0.45),
@@ -542,7 +588,11 @@ def make_accretion_material(cfg):
         small_detail=6.0,
         contrast=cfg.get("emission_noise_contrast", 2.0),
         floor_add=cfg.get("emission_noise_floor", 0.05),
-        spiral_amount=cfg.get("spiral_amount", 2.2))
+        spiral_amount=cfg.get("spiral_amount", 2.2),
+        spherical_group=spherical, noise_mode=cfg.get("noise_mode", "cartesian"),
+        polar_radius_scale=cfg.get("polar_radius_scale", 3.0),
+        polar_phi_scale=cfg.get("polar_phi_scale", 0.35),
+        polar_theta_scale=cfg.get("polar_theta_scale", 6.0))
 
     em_value = add_math(tree, "MULTIPLY", (em_mask.location.x + 450, 200))
     _link(tree, em_mask, "Value", em_value, 0)
@@ -588,7 +638,11 @@ def make_accretion_material(cfg):
         small_detail=5.0,
         contrast=cfg.get("absorption_noise_contrast", 1.6),
         floor_add=cfg.get("absorption_noise_floor", 0.04),
-        spiral_amount=cfg.get("spiral_amount", 2.2) * 0.85)
+        spiral_amount=cfg.get("spiral_amount", 2.2) * 0.85,
+        spherical_group=spherical, noise_mode=cfg.get("noise_mode", "cartesian"),
+        polar_radius_scale=cfg.get("polar_radius_scale", 3.0),
+        polar_phi_scale=cfg.get("polar_phi_scale", 0.35),
+        polar_theta_scale=cfg.get("polar_theta_scale", 6.0))
     ab_value = add_math(tree, "MULTIPLY", (ab_mask.location.x + 450, -200))
     _link(tree, ab_mask, "Value", ab_value, 0)
     _link(tree, ab_noise, "Value", ab_value, 1)

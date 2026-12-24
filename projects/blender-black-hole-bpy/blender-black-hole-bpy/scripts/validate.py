@@ -60,11 +60,11 @@ def validate_scene(min_shells=1):
                 amount = amount_nodes[0].inputs["Amount"].default_value
                 check("shell count >= minimum", amount >= min_shells,
                       f"amount={amount}")
-                check("transmission bounces = 2 x shells",
-                      scene.cycles.transmission_bounces == 2 * amount,
-                      f"{scene.cycles.transmission_bounces} vs {2*amount}")
-                check("total bounces = 2 x shells",
-                      scene.cycles.max_bounces == 2 * amount)
+                check("transmission bounces = 8 x shells",
+                      scene.cycles.transmission_bounces == 8 * amount,
+                      f"{scene.cycles.transmission_bounces} vs {8*amount}")
+                check("total bounces = 8 x shells",
+                      scene.cycles.max_bounces == 8 * amount)
 
     for mat_name, node_types, min_links in (
             ("LensMaterial", ("ShaderNodeBsdfRefraction",), 3),

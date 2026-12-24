@@ -9,7 +9,14 @@ Run it any of these ways::
 Profiles:
     test     320x180,  8 shells,  8 samples   (CI smoke test)
     preview  854x480, 16 shells, 16 samples   (fast visual check)
-    final    1920x1080, 64 shells, 128 samples (tutorial settings)
+    final    1920x1080, 32 shells, 128 samples (v2 look; GPU recommended)
+
+Defaults implement the v2 tuned look validated against Alaskan FX's own
+Gumroad renders of the tutorial project file (see
+references/visual-difference-analysis.md).  Where the tutorial narrates
+an exact value it is kept (300 mm lens, shell radius curve, volume
+step/max steps, IOR chain shape); camera distance/elevation/roll/shift,
+world, disk radial curve and noise scales are v2 tuning.
 
 The scene is always saved to a ``.blend`` file; add ``--render`` to also
 render a PNG.  This module is the entry point of the
@@ -45,30 +52,38 @@ PROFILES = {
                  samples=8),
     "preview": dict(resolution_x=854, resolution_y=480, shell_count=16,
                     samples=16),
-    "final": dict(resolution_x=1920, resolution_y=1080, shell_count=64,
+    "final": dict(resolution_x=1920, resolution_y=1080, shell_count=32,
                   samples=128),
 }
 
 DISK_CFG = dict(
-    emission_inner_radius=1.9,
-    emission_outer_radius=9.5,
+    # v2 tuned disk (see visual-difference-analysis.md): rim spike +
+    # dark lane + fast falloff matching the reference band mapping.
+    emission_inner_radius=2.3,
+    emission_outer_radius=11.0,
     absorption_outer_radius=13.0,
-    emission_thickness=0.30,
-    absorption_thickness=0.18,
-    emission_strength=9.0,
-    absorption_strength=1.5,
+    emission_thickness=0.15,
+    absorption_thickness=0.10,
+    emission_strength=6.0,
+    absorption_strength=6.0,
     absorption_color=(0.12, 0.04, 0.008, 1.0),  # dark brown
     emission_large_scale=4.0,
     emission_small_scale=25.0,
-    emission_noise_contrast=1.2,
+    emission_noise_contrast=2.4,
     emission_noise_floor=0.03,
     absorption_large_scale=2.4,
     absorption_small_scale=12.0,
-    absorption_noise_contrast=1.2,
+    absorption_noise_contrast=2.2,
     absorption_noise_floor=0.03,
     emission_rotation_offset=0.0,
     absorption_rotation_offset=1.7,
     spiral_amount=4.5,
+    radial_curve=[(0.0, 0.0), (0.015, 0.65), (0.05, 0.10), (0.16, 0.55),
+                  (0.30, 0.5), (0.55, 0.12), (1.0, 0.0)],
+    noise_mode="polar",
+    polar_radius_scale=0.6,
+    polar_phi_scale=0.22,
+    polar_theta_scale=3.0,
 )
 
 class Config:
@@ -78,9 +93,18 @@ class Config:
         values.setdefault("profile", profile)
         values.setdefault("disk", dict(DISK_CFG))
         values.setdefault("focal_mm", 300.0)       # tutorial exact
-        values.setdefault("camera_distance", 185.0)
-        values.setdefault("camera_elevation_deg", 8.0)
-        values.setdefault("event_horizon_radius", 1.25)
+        values.setdefault("camera_distance", 85.0)  # v2 framing (Gumroad hero)
+        values.setdefault("camera_elevation_deg", 6.0)  # v2: front-band openness
+        values.setdefault("camera_roll_deg", -6.0)  # v2: disk diagonal
+        values.setdefault("camera_shift_x", -0.20)  # v2: silhouette right of centre
+        values.setdefault("camera_shift_y", 0.0)
+        values.setdefault("lens_ior_coefficient", 0.055)  # v2 tuned (see analysis)
+        values.setdefault("lens_facing_min", 0.55)
+        values.setdefault("lens_halo_to_max", 1.1)
+        values.setdefault("lens_ior_bend_offset", 0.55)
+        values.setdefault("lens_ior_subtract", 1.4)
+        values.setdefault("lens_ior_power", -0.5)
+        values.setdefault("event_horizon_radius", 0.05)  # v2: tutorial shrinks occluder
         values.setdefault("lens_scale", 0.68)  # tutorial scales the Lens down
         values.setdefault("device", "CPU")          # CI-safe; tutorial used GPU
         values.setdefault("no_compositor", False)
@@ -98,7 +122,13 @@ def build_scene(cfg: Config):
     scene.name = "BlackHole"
 
     lens_material = materials.make_lens_material(
-        shell_count=cfg.shell_count)
+        shell_count=cfg.shell_count,
+        ior_coefficient=cfg.lens_ior_coefficient,
+        facing_min=cfg.lens_facing_min,
+        halo_to_max=cfg.lens_halo_to_max,
+        ior_bend_offset=cfg.lens_ior_bend_offset,
+        ior_subtract=cfg.lens_ior_subtract, ior_power=cfg.lens_ior_power,
+        length_scale=1.0 / cfg.lens_scale)
     horizon_material = materials.make_event_horizon_material()
     standin_material = materials.make_standin_disk_material()
     disk_material, disk_groups = materials.make_accretion_material(cfg.disk)
@@ -109,6 +139,11 @@ def build_scene(cfg: Config):
     lens.scale = (cfg.lens_scale,) * 3  # tutorial: scale Lens down a bit
     horizon = geometry.create_event_horizon(
         radius=cfg.event_horizon_radius, material=horizon_material)
+    if cfg.event_horizon_radius < 0.1:
+        # v2: the occluder is vestigial (silhouette comes from rays
+        # landing in the disk hole); visible at r=0.05 the lens
+        # magnifies it into a spurious black disc at frame centre.
+        horizon.hide_render = True
     standin = geometry.create_standin_disk(material=standin_material)
     disk = geometry.create_accretion_volume_box(disk_material)
 
@@ -116,10 +151,12 @@ def build_scene(cfg: Config):
     constraint = disk.constraints.new(type="COPY_ROTATION")
     constraint.target = standin
 
-    lighting.setup_world_black()
+    lighting.setup_world_navy()
     camera = lighting.setup_camera(
         focal_mm=cfg.focal_mm, distance=cfg.camera_distance,
-        elevation_deg=cfg.camera_elevation_deg)
+        elevation_deg=cfg.camera_elevation_deg,
+        roll_deg=cfg.camera_roll_deg,
+        shift_x=cfg.camera_shift_x, shift_y=cfg.camera_shift_y)
 
     rendering.setup_render(
         scene, device=cfg.device, samples=cfg.samples,

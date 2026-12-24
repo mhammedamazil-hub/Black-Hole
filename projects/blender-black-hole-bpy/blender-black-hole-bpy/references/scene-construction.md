@@ -1,3 +1,5 @@
+
+> **V2 update:** the framing numbers below describe the V1 build. The current defaults (distance 85, elevation 6°, roll −6°, shift_x −0.20) were measured from the reference renders — see `visual-difference-analysis.md` §Resolution. The tutorial-narrated values (300 mm, shell curve, bounces intent) are unchanged.
 # Scene construction
 
 All units are Blender units. Object coordinates in shaders are the
