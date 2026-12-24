@@ -1,0 +1,125 @@
+name: test-blender
+
+# Headless Blender build + validation + render on every push / PR.
+# Job 1 uses the official Blender 4.2 binary (cached tarball).
+# Job 2 uses the official pip `bpy` wheel and runs the pytest suite.
+# Both render on CPU (GitHub runners have no usable GPU for Cycles).
+
+on:
+  push:
+    branches: [main, "arena/**"]
+    paths:
+      - "projects/blender-black-hole-bpy/**"
+      - ".github/workflows/test-blender.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-blender-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT_DIR: projects/blender-black-hole-bpy
+  SKILL_DIR: projects/blender-black-hole-bpy/blender-black-hole-bpy
+  BLENDER_VERSION: "4.2.0"
+  BLENDER_TARBALL: "blender-4.2.0-linux-x64.tar.xz"
+
+jobs:
+  blender-binary:
+    name: Blender binary build / validate / render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libxrender1 libxfixes3 libxi6 libxkbcommon0 libgl1 libegl1 \
+            libsm6 libxxf86vm1 libxext6 xz-utils
+
+      - name: Cache Blender tarball
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-cache/${{ env.BLENDER_TARBALL }}
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64
+
+      - name: Download + extract Blender
+        run: |
+          mkdir -p "${RUNNER_TEMP}/blender-cache" "${RUNNER_TEMP}/blender"
+          if [ ! -f "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" ]; then
+            curl -L --fail -o "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" \
+              "https://download.blender.org/release/Blender4.2/${BLENDER_TARBALL}"
+          fi
+          tar -xJf "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" \
+            -C "${RUNNER_TEMP}/blender" --strip-components=1
+          echo "BLENDER_BIN=${RUNNER_TEMP}/blender/blender" >> "$GITHUB_ENV"
+          "${RUNNER_TEMP}/blender/blender" --version | head -3
+
+      - name: Build test scene + .blend + tiny render (headless)
+        run: |
+          mkdir -p "${PROJECT_DIR}/project/renders"
+          "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/build_blackhole.py" -- \
+            --profile test \
+            --blend "${PROJECT_DIR}/project/blackhole-test.blend" \
+            --render "${PROJECT_DIR}/project/renders/blackhole-test.png"
+
+      - name: Validate saved .blend (objects, GN, materials, bounces, compositor)
+        run: |
+          "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/validate.py" -- \
+            --blend "${PROJECT_DIR}/project/blackhole-test.blend" \
+            --min-shells 8
+
+      - name: Assert render is a readable, non-empty PNG
+        run: |
+          python3 - <<'PY'
+          import os, struct
+          path = "projects/blender-black-hole-bpy/project/renders/blackhole-test.png"
+          data = open(path, "rb").read()
+          assert data[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG"
+          w, h = struct.unpack(">II", data[16:24])
+          print(f"PNG {w}x{h}, {len(data)} bytes")
+          assert os.path.getsize(path) > 1000, "render too small / empty"
+          assert (w, h) == (320, 180), f"unexpected size {w}x{h}"
+          PY
+
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackhole-test-build
+          path: |
+            ${{ env.PROJECT_DIR }}/project/blackhole-test.blend
+            ${{ env.PROJECT_DIR }}/project/renders/blackhole-test.png
+          if-no-files-found: error
+
+  pytest-bpy:
+    name: pytest (pip bpy wheel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libxrender1 libxfixes3 libxi6 libxkbcommon0 libgl1 libegl1 \
+            libsm6 libxxf86vm1 libxext6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ${{ env.PROJECT_DIR }}/requirements.txt
+
+      - name: Install bpy + pytest
+        run: pip install -r "${PROJECT_DIR}/requirements.txt"
+
+      - name: Run test suite (scene construction + tiny render)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: python -m pytest tests -q

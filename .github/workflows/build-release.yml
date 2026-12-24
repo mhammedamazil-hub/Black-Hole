@@ -1,0 +1,151 @@
+name: build-release
+
+# Builds the downloadable artifacts (Agent Skill zip, project zip,
+# source zip, final PNG) and attaches them to a GitHub Release.
+# Trigger: push a `v*` tag, or run manually (workflow_dispatch
+# uploads workflow artifacts only, unless a tag is checked out).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PROJECT_DIR: projects/blender-black-hole-bpy
+  SKILL_DIR: projects/blender-black-hole-bpy/blender-black-hole-bpy
+  BLENDER_TARBALL: "blender-4.2.0-linux-x64.tar.xz"
+
+jobs:
+  release:
+    name: Build artifacts + GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blender system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libxrender1 libxfixes3 libxi6 libxkbcommon0 libgl1 libegl1 \
+            libsm6 libxxf86vm1 libxext6 xz-utils
+
+      - name: Cache + extract Blender 4.2
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-cache/${{ env.BLENDER_TARBALL }}
+          key: blender-4.2.0-linux-x64
+
+      - name: Download + extract Blender (cache miss path)
+        run: |
+          mkdir -p "${RUNNER_TEMP}/blender-cache" "${RUNNER_TEMP}/blender"
+          if [ ! -f "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" ]; then
+            curl -L --fail -o "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" \
+              "https://download.blender.org/release/Blender4.2/${BLENDER_TARBALL}"
+          fi
+          tar -xJf "${RUNNER_TEMP}/blender-cache/${BLENDER_TARBALL}" \
+            -C "${RUNNER_TEMP}/blender" --strip-components=1
+          echo "BLENDER_BIN=${RUNNER_TEMP}/blender/blender" >> "$GITHUB_ENV"
+
+      - name: Rebuild + validate the canonical .blend (final profile settings)
+        run: |
+          "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/build_blackhole.py" -- \
+            --profile final \
+            --blend "${PROJECT_DIR}/project/blackhole.blend"
+          "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/validate.py" -- \
+            --blend "${PROJECT_DIR}/project/blackhole.blend" \
+            --min-shells 64
+
+      - name: "Ensure final render exists (fallback preview render)"
+        run: |
+          if [ ! -s "${PROJECT_DIR}/project/renders/blackhole-final.png" ]; then
+            echo "committed final render missing — rendering preview profile"
+            "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/build_blackhole.py" -- \
+              --profile preview --no-compositor \
+              --blend "${RUNNER_TEMP}/bh-fallback.blend" \
+              --render "${PROJECT_DIR}/project/renders/blackhole-final.png"
+          fi
+          ls -lh "${PROJECT_DIR}/project/renders/blackhole-final.png"
+
+      - name: Assemble release artifacts
+        run: |
+          mkdir -p artifacts staging/skill/blender-black-hole-bpy staging/project staging/source
+          cp -r "${SKILL_DIR}/." staging/skill/blender-black-hole-bpy/
+          cp "${PROJECT_DIR}/project/blackhole.blend" staging/project/
+          cp "${PROJECT_DIR}/project/renders/blackhole-final.png" staging/project/
+          cp "${PROJECT_DIR}/project/renders/blackhole-final.png" artifacts/blackhole-final.png
+          cp -r "${SKILL_DIR}" staging/source/
+          cp -r "${PROJECT_DIR}/tests" staging/source/
+          cp "${PROJECT_DIR}/README.md" "${PROJECT_DIR}/requirements.txt" staging/source/ 2>/dev/null || true
+          python3 - <<'PY'
+          import shutil
+          shutil.make_archive("artifacts/blender-black-hole-bpy-skill", "zip", "staging/skill")
+          shutil.make_archive("artifacts/blackhole-project", "zip", "staging/project")
+          shutil.make_archive("artifacts/blackhole-source", "zip", "staging/source")
+          PY
+          ls -lh artifacts/
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackhole-release-${{ github.ref_name }}
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## Blender Black Hole (bpy) — v${{ github.ref_name }}
+
+          A pure-`bpy` reproduction of Alaskan FX's *Create Realistic
+          Black Holes in Blender* tutorial: 64 nested refractive
+          Geometry-Nodes shells for gravitational lensing, a black
+          event-horizon occluder, and a volumetric
+          emission+absorption accretion disk, rendered in Cycles
+          with a Glare/bloom compositor.
+
+          ### Artifacts
+          - `blender-black-hole-bpy-skill.zip` — installable Agent Skill
+          - `blackhole-project.zip` — `blackhole.blend` + final render
+          - `blackhole-source.zip` — skill scripts, tests, docs
+          - `blackhole-final.png` — final render (960x540, 32 shells,
+            32 samples, CPU; the .blend carries the full tutorial
+            final profile: 64 shells, 1920x1080, 128 samples)
+
+          ### Reproduce
+          ```bash
+          # Blender >= 4.2 LTS, headless:
+          blender -b --python build_blackhole.py -- --profile final \
+            --blend blackhole.blend --render blackhole-final.png
+
+          # or with the pip wheel (see requirements.txt):
+          python build_blackhole.py --profile preview --render out.png
+          python -m pytest tests -q
+          ```
+
+          ### Install the skill
+          Claude Code: `npx skills add mhammedamazil-hub/Black-Hole --skill blender-black-hole-bpy`
+          Codex / other hosts: unzip the skill zip into your skills directory.
+          See the skill's `SKILL.md` for details.
+
+          ### Approximations
+          Shell refraction is the tutorial's discrete fake of
+          gravitational lensing, not geodesic ray tracing. Constants
+          marked *estimated* in `references/video-analysis.md` were
+          rebuilt from the narrated maths (see that file for the
+          full exact-vs-estimated table and sandbox verification log).
+          EOF
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --clobber
+          else
+            gh release create "$TAG" artifacts/* \
+              --title "Blender Black Hole (bpy) $TAG" \
+              --notes-file release-notes.md
+          fi
