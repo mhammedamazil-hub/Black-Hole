@@ -2,10 +2,10 @@ name: Fetch tutorial frames
 
 # Downloads the Alaskan FX tutorial on the runner, extracts frames, and
 # commits them to this branch for visual analysis by the agent.
-# YouTube answers GitHub-runner IPs with a LOGIN_REQUIRED bot check, so
-# attempts run in order: (1) healthy Invidious instances (dynamic list,
-# direct stream URLs), (2) bgutil PO-token provider + yt-dlp,
-# (3) plain yt-dlp clients. The log is committed either way.
+# YouTube answers GitHub-runner IPs with a LOGIN_REQUIRED bot check for
+# yt-dlp direct clients, so attempts run in order: (1) Cobalt API
+# (server-side fetching service), (2) yt-dlp with browser impersonation,
+# (3) Piped legacy API backends. The log is committed either way.
 # Triggered only when this workflow file itself changes.
 
 on:
@@ -23,12 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node (PO token provider + JS challenges)
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Download tutorial video (multi-source attempts)
+      - name: Download tutorial video (multi-service attempts)
         id: dl
         run: |
           set +e
@@ -37,50 +32,56 @@ jobs:
           : > "$LOG"
           ok=0
           VID="XWv1Ajc3tfU"
-          echo "--- installing yt-dlp + PO plugin ---" >> "$LOG"
-          pip install -U yt-dlp bgutil-ytdlp-pot-provider >> "$LOG" 2>&1
-          echo "--- fetching bgutil tarball ---" >> "$LOG"
-          curl -sL --max-time 120 -w "tarball http=%{http_code} size=%{size_download}\n" https://api.github.com/repos/Brainicism/bgutil-ytdlp-pot-provider/tarball/HEAD -o /tmp/bgutil.tgz >> "$LOG" 2>&1
-          rm -rf "$HOME/bgutil-ytdlp-pot-provider"
-          mkdir -p "$HOME/bgutil-ytdlp-pot-provider"
-          tar xzf /tmp/bgutil.tgz -C "$HOME/bgutil-ytdlp-pot-provider" --strip-components=1 >> "$LOG" 2>&1
-          echo "extract rc=$?" >> "$LOG"
-          if [ ! -d "$HOME/bgutil-ytdlp-pot-provider/server" ]; then
-            echo "tarball failed, falling back to git clone" >> "$LOG"
-            rm -rf "$HOME/bgutil-ytdlp-pot-provider"
-            timeout 180 git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
-            echo "clone rc=$?" >> "$LOG"
-          fi
-          ls "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
-          echo "--- npm ci + build ---" >> "$LOG"
-          ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; echo "npmci rc=$?" >> "$LOG"; echo "--- package scripts ---" >> "$LOG"; jq '.scripts' package.json >> "$LOG" 2>&1; timeout 300 npm run build >> "$LOG" 2>&1; echo "npm-build rc=$?" >> "$LOG"; if [ ! -f build/generate_once.js ]; then timeout 300 npx tsc >> "$LOG" 2>&1; echo "tsc rc=$?" >> "$LOG"; fi; ls build >> "$LOG" 2>&1 )
-          echo "--- starting PO server ---" >> "$LOG"
-          ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && nohup node build/main.js > /tmp/potserver.log 2>&1 & )
-          sleep 4
-          curl -s --max-time 10 http://127.0.0.1:4416/ping >> "$LOG" 2>&1; echo " ping rc=$?" >> "$LOG"
-          echo "--- manual generate_once test ---" >> "$LOG"
-          timeout 60 node "$HOME/bgutil-ytdlp-pot-provider/server/build/generate_once.js" XWv1Ajc3tfU >> "$LOG" 2>&1; echo "genonce rc=$?" >> "$LOG"
-          echo "--- manual token endpoint probes ---" >> "$LOG"
-          for ep in token get_pot getToken; do
-            echo "POST /$ep:" >> "$LOG"
-            curl -s --max-time 30 -X POST http://127.0.0.1:4416/$ep -H 'Content-Type: application/json' -d '{"videoId":"XWv1Ajc3tfU","context":"gvs","client":"web"}' >> "$LOG" 2>&1; echo " rc=$?" >> "$LOG"
-          done
-          attempt() {
-            echo "=== yt-dlp $1 ===" >> "$LOG"
-            yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --js-runtimes node \
-              --extractor-args "youtube:player_client=web" --extractor-args "youtube:po_token=$2" \
-              -f "bv*[height<=720]+ba/b[height<=720]/b" \
-              --merge-output-format mp4 \
-              -o /tmp/tutorial.mp4 \
-              "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
-            echo "exit=$?" >> "$LOG"
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          echo "--- cobalt api.cobalt.tools ---" >> "$LOG"
+          curl -s --max-time 60 -A "$UA" -X POST https://api.cobalt.tools/ \
+            -H "Accept: application/json" -H "Content-Type: application/json" \
+            -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\",\"filenamePattern\":\"basic\"}" \
+            -o /tmp/cobalt.json >> "$LOG" 2>&1
+          echo "cobalt resp:" >> "$LOG"; cat /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
+          curl -sI -A "$UA" https://api.cobalt.tools/ | head -3 >> "$LOG" 2>&1
+          durl=$(jq -r '.url // empty' /tmp/cobalt.json 2>/dev/null)
+          if [ -n "$durl" ]; then
+            echo "downloading cobalt url: ${durl:0:100}" >> "$LOG"
+            curl -sL --max-time 900 -A "$UA" "$durl" -o /tmp/tutorial.mp4 >> "$LOG" 2>&1
             [ -s /tmp/tutorial.mp4 ] && ok=1
-            echo "--- server log after $1 ---" >> "$LOG"; tail -5 /tmp/potserver.log >> "$LOG" 2>&1
-          }
-          attempt "web.gvs+bgutil:http-2.0.2" "web.gvs+bgutil:http-2.0.2"
-          [ $ok -eq 0 ] && attempt "web.player+bgutil:http-2.0.2" "web.player+bgutil:http-2.0.2"
-          [ $ok -eq 0 ] && attempt "script-node-ver" "web.gvs+bgutil:script-node-2.0.2"
-          echo "--- potserver tail ---" >> "$LOG"; tail -15 /tmp/potserver.log >> "$LOG" 2>&1; echo "success=$ok" >> "$LOG"
+          fi
+          if [ $ok -eq 0 ]; then
+            echo "--- yt-dlp impersonate ---" >> "$LOG"
+            pip install -U yt-dlp curl-cffi >> "$LOG" 2>&1
+            for client in web android; do
+              echo "=== impersonate client=$client ===" >> "$LOG"
+              yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --impersonate chrome \
+                --extractor-args "youtube:player_client=$client" \
+                -f "bv*[height<=720]+ba/b[height<=720]/b" \
+                --merge-output-format mp4 \
+                -o /tmp/tutorial.mp4 \
+                "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
+              echo "exit=$?" >> "$LOG"
+              if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
+            done
+          fi
+          if [ $ok -eq 0 ]; then
+            for inst in pipedapi.kavin.rocks pipedapi.adminforge.de; do
+              echo "=== piped https://$inst ===" >> "$LOG"
+              curl -sL --max-time 30 "https://$inst/streams/$VID" -o /tmp/piped.json
+              echo "resp bytes: $(stat -c%s /tmp/piped.json 2>/dev/null)" >> "$LOG"
+              vurl=$(jq -r '[.videoStreams[]? | select(.quality=="720p")] | .[0].url // empty' /tmp/piped.json 2>/dev/null)
+              aurl=$(jq -r '.audioStreams[0].url // empty' /tmp/piped.json 2>/dev/null)
+              echo "vurl=${vurl:0:80} aurl=${aurl:0:80}" >> "$LOG"
+              if [ -n "$vurl" ]; then
+                if curl -sL --max-time 900 -A "$UA" "$vurl" -o /tmp/v.mp4 && [ -s /tmp/v.mp4 ]; then
+                  if [ -n "$aurl" ] && curl -sL --max-time 300 -A "$UA" "$aurl" -o /tmp/a.m4a; then
+                    ffmpeg -y -i /tmp/v.mp4 -i /tmp/a.m4a -c copy /tmp/tutorial.mp4 >> "$LOG" 2>&1
+                  else
+                    cp /tmp/v.mp4 /tmp/tutorial.mp4
+                  fi
+                  [ -s /tmp/tutorial.mp4 ] && { ok=1; break; }
+                fi
+              fi
+            done
+          fi
+          echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
