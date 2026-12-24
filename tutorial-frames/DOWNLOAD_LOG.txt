@@ -5,29 +5,42 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 50.0 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 64.3 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
 Successfully installed bgutil-ytdlp-pot-provider-2.0.2 yt-dlp-2026.12.12
 --- fetching bgutil tarball ---
-tarball rc=0 size=14
-
-gzip: stdin: not in gzip format
-tar: Child returned status 1
-tar: Error is not recoverable: exiting now
-extract rc=2
+tarball http=200 size=118448
+extract rc=0
+CODEOWNERS
+CONTRIBUTING.md
+LICENSE
+README.md
+install_plugin_dev.sh
+plugin
+server
 --- npm ci + build ---
-npmci rc=1
-npm error code ENOENT
-npm error syscall open
-npm error path /home/runner/work/Black-Hole/Black-Hole/package.json
-npm error errno -2
-npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/home/runner/work/Black-Hole/Black-Hole/package.json'
-npm error enoent This is related to npm not being able to find a file.
-npm error enoent
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_32_12_262Z-debug-0.log
-build rc=254
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'bgutil-ytdlp-pot-provider@2.0.2',
+npm warn EBADENGINE   required: { node: '>=22', npm: '>=9' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'commander@15.0.0',
+npm warn EBADENGINE   required: { node: '>=22.12.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+
+added 320 packages in 4s
+npmci rc=0
+npm error Missing script: "build"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_32_47_182Z-debug-0.log
+build rc=1
 ls: cannot access 'build': No such file or directory
 === yt-dlp player_client=web (PO) ===
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=web', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
@@ -44,7 +57,7 @@ ls: cannot access 'build': No such file or directory
 [debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
 [debug] [youtube] [pot:bgutil:script-node] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/build/generate_once.js
 [debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-deno] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/src/generate_once.ts
+[debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
 [debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external, unavailable), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
@@ -80,7 +93,7 @@ exit=1
 [debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
 [debug] [youtube] [pot:bgutil:script-node] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/build/generate_once.js
 [debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-deno] Script path doesn't exist: /home/runner/bgutil-ytdlp-pot-provider/server/src/generate_once.ts
+[debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
 [debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external, unavailable), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
