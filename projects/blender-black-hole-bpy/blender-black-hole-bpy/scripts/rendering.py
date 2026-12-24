@@ -17,10 +17,10 @@ import bpy
 
 def setup_render(scene, *, engine="CYCLES", device="CPU", samples=128,
                  resolution_x=1920, resolution_y=1080,
-                 shell_count=64, adaptive_threshold=0.1,
+                 shell_count=64, adaptive_threshold=0.01,
                  view_transform="Filmic", look="Medium High Contrast",
                  volume_step_rate=0.1, volume_max_steps=64,
-                 film_transparent=False):
+                 film_transparent=False, bounce_multiplier=2):
     scene.render.engine = engine
     scene.render.resolution_x = resolution_x
     scene.render.resolution_y = resolution_y
@@ -41,15 +41,17 @@ def setup_render(scene, *, engine="CYCLES", device="CPU", samples=128,
         cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
-    # Tutorial: transmission/total = 2 x shells (128 for 64).  On
-    # Blender 4.x that is NOT enough: each shell crossing consumes
-    # several bounces (refraction + Fresnel reflection paths), and
-    # rays terminate inside the lens (verified experimentally in v2:
-    # 32 shells straight at 64 bounces, correct bending at 512).
-    # Use 8 x shells so every interface can be traversed.
-    cycles.max_bounces = 8 * int(shell_count)
-    cycles.transmission_bounces = 8 * int(shell_count)
-    cycles.volume_bounces = 4
+    # Tutorial bounces (panel reads, frames f0076/f0090): Total 128,
+    # Transmission 128 (= 2 x 64 shells), Diffuse 4, Glossy 4,
+    # Volume 0, Transparent 8.  ``bounce_multiplier`` defaults to the
+    # faithful 2; raise it only if a future Blender truncates rays.
+    path = bounce_multiplier * int(shell_count)
+    cycles.max_bounces = path
+    cycles.transmission_bounces = path
+    cycles.diffuse_bounces = 4
+    cycles.glossy_bounces = 4
+    cycles.volume_bounces = 0
+    cycles.transparent_max_bounces = 8
     cycles.volume_step_rate = volume_step_rate        # tutorial: 0.1
     cycles.volume_max_steps = volume_max_steps        # tutorial: 64
     cycles.volume_min_step = 0.0
@@ -72,8 +74,8 @@ def setup_render(scene, *, engine="CYCLES", device="CPU", samples=128,
 
 
 def setup_compositor(scene, *, blur_small_px=50, blur_large_px=750,
-                     glare_mix=-0.85, glare_threshold=1.0, glare_fade=0.9,
-                     small_mix_factor=0.06, large_mix_factor=0.045,
+                     glare_mix=-0.77, glare_threshold=1.0, glare_fade=0.9,
+                     small_mix_factor=0.06, large_mix_factor=0.035,
                      blue_hue=1.0):
     """Build the tutorial bloom stack. Returns True if built."""
     try:

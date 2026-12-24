@@ -42,9 +42,13 @@ def test_lens_geometry_nodes_and_bounces():
                    "GeometryNodeRealizeInstances",
                    "GeometryNodeSetMaterial"):
         assert needed in types, f"GN node {needed} missing"
-    # v2: 8 x shell count (tutorial's 2x truncates rays on Blender 4.x)
-    assert scene.cycles.transmission_bounces == 8 * cfg.shell_count
-    assert scene.cycles.max_bounces == 8 * cfg.shell_count
+    # tutorial panel: Total/Transmission = 2 x shells (128 @64),
+    # Diffuse/Glossy 4, Volume 0
+    assert scene.cycles.transmission_bounces == 2 * cfg.shell_count
+    assert scene.cycles.max_bounces == 2 * cfg.shell_count
+    assert scene.cycles.diffuse_bounces == 4
+    assert scene.cycles.glossy_bounces == 4
+    assert scene.cycles.volume_bounces == 0
 
 
 def test_materials_and_groups():

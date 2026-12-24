@@ -109,11 +109,11 @@ the *Spiraling* group (spherical→Cartesian warp you can rebuild from
 advanced by `√r` — giving the radial streaks.
 
 **Camera/world/render** — world black, no lights (the disk is the light
-source), 300 mm lens at ~8° elevation. Cycles, Filmic, Medium High
-Contrast, adaptive sampling (threshold 0.1) + denoising, volume step
+source), 300 mm lens at 6.5° elevation. Cycles, Filmic, Medium High
+Contrast, adaptive sampling (threshold 0.01) + denoising, volume step
 rate 0.1, volume max steps 64. Compositor: Glare (Streaks/High,
 subtle) → add Gaussian blur ≈50 px @0.06 → add Gaussian blur ≈750 px
-hue-rotated to blue @0.045 (sizes scale with resolution).
+hue-rotated to blue @0.035 (sizes scale with resolution).
 
 ## Validate before you claim success
 

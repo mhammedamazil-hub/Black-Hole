@@ -5,12 +5,15 @@ Tutorial recipe (Alaskan FX): a cube subdivided 9x, Shift-Alt-S 'To Sphere',
 Subdivision Surface x1 applied, To Sphere again -> 'Shell'.  A second
 object ('Lens') carries a Geometry Nodes tree: Object Info(Shell) ->
 Transform (scale 0.8) -> Geometry to Instance -> Duplicate Elements
-(instance, amount = Integer) -> Scale Instances by
-``1 + 4.25 * (Index/(count-1))**2.5`` -> Realize Instances ->
-Set Shade Smooth -> Set Material.  The constants 0.8 / 4.25 / 2.5 / +1 are
-narrated verbatim; the normalisation by ``count-1`` is the documented
-reconstruction that makes their product land on the tutorial's halo
-Map-Range interval (2.37..4, outer radius ~= 4.2).
+(instance, amount = Integer 64) -> Scale Instances by
+``1 + (Index/4.25)**2.5`` -> Realize Instances -> Set Shade Smooth ->
+Set Material.  The constants 0.8 / 4.25 / 2.5 / +1 and the literal
+(un-normalised) chain were confirmed against the tutorial frames
+(references/tutorial-frame-reconstruction.md): object-space shell radii
+span 0.8 .. ~678, dense toward the centre; the Lens *object* is then
+scaled down by ~0.01 to working size.  (V1/V2 normalised the chain by
+count-1, which compressed the outer shells to radius 4.2 and needed
+lens-scale hacks to compensate.)
 """
 from __future__ import annotations
 
@@ -115,16 +118,14 @@ def create_lens_object(shell_obj, material, shell_count=64,
     index = group.nodes.new("GeometryNodeInputIndex")
     index.location = (-400, -200)
 
-    denom = max(1, int(shell_count) - 1)
-    divide = _gn_math(group, "DIVIDE", (-200, -200), value2=float(denom))
+    # Tutorial-literal chain (video f0032 + narration): Index / 4.25,
+    # then ^2.5, then +1.  NOT normalised by the shell count.
+    divide = _gn_math(group, "DIVIDE", (-200, -200), value2=outer_multiplier)
     _link(group, index, "Index", divide, 0)
     power = _gn_math(group, "POWER", (-50, -200), value2=exponent)
     _link(group, divide, "Value", power, 0)
-    multiply = _gn_math(group, "MULTIPLY", (100, -200),
-                        value2=outer_multiplier)
-    _link(group, power, "Value", multiply, 0)
-    add = _gn_math(group, "ADD", (250, -200), value2=1.0)
-    _link(group, multiply, "Value", add, 0)
+    add = _gn_math(group, "ADD", (100, -200), value2=1.0)
+    _link(group, power, "Value", add, 0)
 
     scale_instances = group.nodes.new("GeometryNodeScaleInstances")
     scale_instances.location = (150, 200)
