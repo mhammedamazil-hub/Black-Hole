@@ -1,12 +1,13 @@
 name: Fetch tutorial frames
 
-# Downloads the Alaskan FX tutorial on the runner (YouTube is reachable
-# from GitHub-hosted runners but not from the agent sandbox), extracts
-# frames, and commits them to this branch so the agent can inspect the
-# video visually (frames + captions). Triggered only when this
-# workflow file itself changes; the bot's commit carries [skip ci].
-# The download log is committed too, so failures are diagnosable from
-# the repo alone (runner logs are not reachable from the sandbox).
+# Downloads the Alaskan FX tutorial on the runner, extracts frames, and
+# commits them to this branch for visual analysis by the agent.
+# Triggered only when this workflow file itself changes; the bot's
+# commit carries [skip ci]. The download log is committed too, so
+# failures are diagnosable from the repo alone.
+# Attempts, in order: yt-dlp with several player clients (datacenter
+# IPs often hit YouTube's LOGIN_REQUIRED bot check), then Piped and
+# Invidious instances, which expose direct stream URLs.
 
 on:
   push:
@@ -26,27 +27,56 @@ jobs:
       - name: Install yt-dlp
         run: pip install -U yt-dlp
 
-      - name: Download tutorial video (multi-client attempts)
+      - name: Download tutorial video (multi-source attempts)
         id: dl
         run: |
           set +e
           mkdir -p tutorial-frames
-          : > tutorial-frames/DOWNLOAD_LOG.txt
+          LOG=tutorial-frames/DOWNLOAD_LOG.txt
+          : > "$LOG"
           ok=0
-          for client in android web tv ios; do
-            echo "=== attempt player_client=$client ===" >> tutorial-frames/DOWNLOAD_LOG.txt
-            yt-dlp -v --no-playlist --retries 3 --socket-timeout 30 \
+          VID="XWv1Ajc3tfU"
+          for client in android_vr tv_embedded web_safari mweb android web; do
+            echo "=== yt-dlp player_client=$client ===" >> "$LOG"
+            yt-dlp --no-playlist --retries 2 --socket-timeout 30 \
               --extractor-args "youtube:player_client=$client" \
               -f "bv*[height<=720]+ba/b[height<=720]/b" \
               --merge-output-format mp4 \
               -o /tmp/tutorial.mp4 \
-              "https://youtu.be/XWv1Ajc3tfU" >> tutorial-frames/DOWNLOAD_LOG.txt 2>&1
-            rc=$?
-            echo "exit=$rc" >> tutorial-frames/DOWNLOAD_LOG.txt
-            if [ $rc -eq 0 ] && [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
+              "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
+            echo "exit=$?" >> "$LOG"
+            if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
           done
-          echo "success=$ok" >> tutorial-frames/DOWNLOAD_LOG.txt
-          ls -la /tmp/tutorial.mp4 >> tutorial-frames/DOWNLOAD_LOG.txt 2>&1
+          if [ $ok -eq 0 ]; then
+            for inst in piped.video piped.adminforge.de piped.lunar.icu; do
+              echo "=== piped https://$inst ===" >> "$LOG"
+              curl -sL --max-time 30 "https://$inst/api/v1/streams/$VID" -o /tmp/piped.json
+              vurl=$(jq -r '[.videoStreams[]? | select(.quality=="720p")] | .[0].url // empty' /tmp/piped.json 2>/dev/null)
+              aurl=$(jq -r '.audioStreams[0].url // empty' /tmp/piped.json 2>/dev/null)
+              echo "vurl=${vurl:0:80} aurl=${aurl:0:80}" >> "$LOG"
+              if [ -n "$vurl" ]; then
+                if curl -sL --max-time 600 "$vurl" -o /tmp/vonly.mp4 && [ -s /tmp/vonly.mp4 ]; then
+                  if [ -n "$aurl" ] && curl -sL --max-time 300 "$aurl" -o /tmp/aonly.m4a; then
+                    ffmpeg -y -i /tmp/vonly.mp4 -i /tmp/aonly.m4a -c copy /tmp/tutorial.mp4 >> "$LOG" 2>&1
+                  else
+                    cp /tmp/vonly.mp4 /tmp/tutorial.mp4
+                  fi
+                  [ -s /tmp/tutorial.mp4 ] && { ok=1; break; }
+                fi
+              fi
+            done
+          fi
+          if [ $ok -eq 0 ]; then
+            for inst in inv.nadeko.net invidious.privacyredirect.com inv.tux.pizza; do
+              echo "=== invidious https://$inst ===" >> "$LOG"
+              curl -sL --max-time 30 "https://$inst/api/v1/videos/$VID" -o /tmp/inv.json
+              murl=$(jq -r '[.formatStreams[]? | select(.qualityLabel=="720p" or .qualityLabel=="360p")] | .[0].url // empty' /tmp/inv.json 2>/dev/null)
+              echo "murl=${murl:0:80}" >> "$LOG"
+              if [ -n "$murl" ] && curl -sL --max-time 600 "$murl" -o /tmp/tutorial.mp4 && [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
+            done
+          fi
+          echo "success=$ok" >> "$LOG"
+          ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
       - name: Extract frames every 10 seconds
