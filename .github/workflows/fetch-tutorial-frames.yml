@@ -35,7 +35,7 @@ jobs:
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
           echo "--- cobalt api.cobalt.tools ---" >> "$LOG"
           curl -s --max-time 60 -A "$UA" -X POST https://api.cobalt.tools/ \
-            -H "Accept: application/json" -H "Content-Type: application/json" \
+            -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Api-Key trinity" \
             -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\",\"filenamePattern\":\"basic\"}" \
             -o /tmp/cobalt.json >> "$LOG" 2>&1
           echo "cobalt resp:" >> "$LOG"; cat /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
@@ -62,7 +62,7 @@ jobs:
             done
           fi
           if [ $ok -eq 0 ]; then
-            for inst in pipedapi.kavin.rocks pipedapi.adminforge.de; do
+            for inst in pipedapi.kavin.rocks pipedapi.adminforge.de pipedapi.darkness.services pipedapi-libre.kavin.rocks api.piped.yt; do
               echo "=== piped https://$inst ===" >> "$LOG"
               curl -sL --max-time 30 "https://$inst/streams/$VID" -o /tmp/piped.json
               echo "resp bytes: $(stat -c%s /tmp/piped.json 2>/dev/null)" >> "$LOG"
