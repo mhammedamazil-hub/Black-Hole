@@ -35,6 +35,7 @@ jobs:
           ok=0
           VID="XWv1Ajc3tfU"
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          sudo apt-get update -qq >> "$LOG" 2>&1; sudo apt-get install -y -qq ffmpeg >> "$LOG" 2>&1; echo "apt ffmpeg rc=$?" >> "$LOG"
 
           echo "--- archive.org probe ---" >> "$LOG"
           curl -s --max-time 30 -w "meta http=%{http_code}\n" "https://archive.org/metadata/$VID" -o /tmp/ia.json >> "$LOG" 2>&1
@@ -215,7 +216,7 @@ jobs:
 
           if [ $ok -eq 1 ] && [ -s /tmp/tutorial.mp4 ]; then
             echo "--- extracting frames from video ---" >> "$LOG"
-            ffmpeg -y -v error -i /tmp/tutorial.mp4 -vf "fps=1/10,scale=854:-1" -q:v 6 tutorial-frames/f%04d.jpg
+            ffmpeg -y -v error -i /tmp/tutorial.mp4 -vf "fps=1/10,scale=854:-1" -q:v 6 tutorial-frames/f%04d.jpg >> "$LOG" 2>&1; echo "ffmpeg rc=$?" >> "$LOG"
             echo "frames extracted: $(ls tutorial-frames/*.jpg 2>/dev/null | wc -l)" >> "$LOG"
             ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 /tmp/tutorial.mp4 >> "$LOG" 2>&1
           fi
