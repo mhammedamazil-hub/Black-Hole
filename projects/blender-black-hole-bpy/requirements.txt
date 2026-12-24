@@ -1,0 +1,6 @@
+# Headless Blender via the official pip wheel (used by tests/CI locally).
+# NOTE: for normal use install real Blender >= 4.2 LTS instead and run
+#   blender -b --python blender-black-hole-bpy/scripts/build_blackhole.py -- ...
+# bpy wheels require X11/GL system libraries on Linux (see README).
+bpy==4.2.23
+pytest>=8.0
