@@ -1,8 +1,8 @@
 --- cobalt api.cobalt.tools ---
 cobalt resp:
-{"status":"error","error":{"code":"error.api.auth.jwt.missing"}}
+{"status":"error","error":{"code":"error.api.auth.key.invalid"}}
 HTTP/2 200 
-date: Thu, 24 Dec 2026 17:41:17 GMT
+date: Thu, 24 Dec 2026 17:41:59 GMT
 content-type: application/json; charset=utf-8
 --- yt-dlp impersonate ---
 Defaulting to user installation because normal site-packages is not writeable
@@ -17,9 +17,9 @@ Collecting certifi>=2026.10.19 (from curl-cffi)
 Collecting pycparser (from cffi>=2.1.1->curl-cffi)
   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 137.2 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 114.8 MB/s eta 0:00:00
 Downloading curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (13.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.7/13.7 MB 322.1 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.7/13.7 MB 231.6 MB/s eta 0:00:00
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
@@ -30,7 +30,7 @@ Successfully installed certifi-2026.11.20 cffi-2.1.1 curl-cffi-0.17.1 pycparser-
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--impersonate', 'chrome', '--extractor-args', 'youtube:player_client=web', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.11.20, curl_cffi-0.17.1, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
 [debug] JS runtimes: none
@@ -44,9 +44,8 @@ Successfully installed certifi-2026.11.20 cffi-2.1.1 curl-cffi-0.17.1 pycparser-
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
-[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
-[youtube] XWv1Ajc3tfU: Downloading web player API JSON
+[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
 [debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
@@ -63,7 +62,7 @@ exit=1
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--impersonate', 'chrome', '--extractor-args', 'youtube:player_client=android', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.11.20, curl_cffi-0.17.1, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
 [debug] JS runtimes: none
@@ -77,8 +76,6 @@ exit=1
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
-[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
 [youtube] XWv1Ajc3tfU: Downloading android player API JSON
 [debug] [youtube] XWv1Ajc3tfU: android player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
@@ -96,6 +93,15 @@ exit=1
 resp bytes: 0
 vurl= aurl=
 === piped https://pipedapi.adminforge.de ===
+resp bytes: 322
+vurl= aurl=
+=== piped https://pipedapi.darkness.services ===
+resp bytes: 322
+vurl= aurl=
+=== piped https://pipedapi-libre.kavin.rocks ===
+resp bytes: 322
+vurl= aurl=
+=== piped https://api.piped.yt ===
 resp bytes: 322
 vurl= aurl=
 success=0
