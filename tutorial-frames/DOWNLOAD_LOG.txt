@@ -5,7 +5,7 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 120.3 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 69.1 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
@@ -45,7 +45,7 @@ npm error Missing script: "build"
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_34_46_291Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_36_08_612Z-debug-0.log
 npm-build rc=1
 tsc rc=0
 generate_once.js
@@ -57,20 +57,20 @@ session_manager.js.map
 utils.js
 utils.js.map
 --- starting PO server ---
-{"server_uptime":4.005510827,"version":"2.0.2"} ping rc=0
+{"server_uptime":4.006067529,"version":"2.0.2"} ping rc=0
 --- manual generate_once test ---
 error: too many arguments. Expected 0 arguments but got 1: XWv1Ajc3tfU.
 No content binding provided, generating visitor data via Innertube...
-{"contentBinding":"CgtyUk5feVJNSmNCayi8r7XZBjIKCgJVUxIEGgAgXkgBYq0CCqoCQ3R3QkNBVVNqZ0VCcmRwT0NmRDFKeTliY1ZFdEtrcDBhSUNORUlESWo4dHFVeWpaQ2REZEtPeVUxdEcyR0ZqUXBvMVRBd1IxRURzTTdCRTZqejhseFNSLVdwMk4zNlBNZXdHYVFld3ZSNGxzSGVROHRtSTZENUVTVU04MU5iTnZXWWpma19pN21SYlFQbmU0R25wd2RrbFFOQnZjNjk0MjF3Nzk1YUMxN3FzQm5wWlM5ZXFsUHBGNFM4UmQ2QUN6bjNVb0F1UmdLQVV5UlFIUEh6RHFTVE9SUVpKLUloWTRXbk9YRnJsVlYyX0JHb3p3NGNUX3BadlhCNGo2YUh6Z1VhYnFGWlZhMjBzSEdyVjcydElxRDlYeXVybDZCNl94ZUx6TzM1U2lCQQ%3D%3D","poToken":"MpgEFMB_M8kH0koUhFi50fRu6F8DKCjmrbJ8xBkCPmbpZROic9bgbfqJY-pFgSzkH-ojkueAOfgC9GH-X9_cvlcjHu-keLOdUcIVbYoRgOgp-maYAxLWIwG4jglQ-u6ZziHWQvzsJkg7gk5VARAraHdkgbzNIX3yc9InTnApYKRw8UdMPka8YVDlLTkSURGr3oEeGl8LgpYzSovByZn4nvhSSA7ZAHzEis1AWGt8TIUVqHCOuA6WWe2qHdCCKGXmN7AbFvJCTYQoZrzwm43l4eGjjTV8yLydX-kCttBFjRvZw1frFsp8t6bHKWQvf3fuHbCSLA4CTUMvqkxS4PSIxxhrZBTHaenNv7KBctk1pl3lmQAeJRVOM2Ck_jJ0fY5YXwIP0J7FSySAk_Aion4GlNSAqq6v0YAsSU4Ln-XnSXgYDHkjRVR-3vjyO8535VlwlRqZPmeQjavI8UtvSyn0znQ2Uouq2eGrCG9YbKIsVN4x3FNBRFPCdtReFlNDm4Lz4bH-i7cYodEa7Kke_Hkg8AN0sPQ5ayB1K49d0T0JfxD84iIRBJWH9cbe-weuZ1L7yxi9XALw1jhWlzALXLy7q9XKEfuC0bw5fkI-siPGd_mjYpL4fgSMWITEid_w9DVoGuIxY-0kNJyxP_JkT-zyErM3c_8PdHsZzq_FL6UiWCOQy_SaVuKQbgMjZJLjqYJZaKE6iP1RNiAVNhA=","expiresAt":"2026-12-24T23:35:03.218Z"}
+{"contentBinding":"CgtVLUdmaTZzUllKYyiOsLXZBjIKCgJVUxIEGgAgFUgBYq0CCqoCQ3R3QkNBVVNqZ0VCcmRwT0NZMVp4MXZRMzBUVF9wQm5jUy1XT29lMldwdGhHay1ET293dFBGZnhXc1EtV2U3U0RNSDdEUkxNb29meDlKd2N0cHBZSEMyTzFNOXMzWjM3UnZ4OWxwR1JCUE5sUWdxY28wVlI1eWlpZ0ZnSXNJdExxdUdIdVRkUUpXaXRwdUI5Vi1TRE9XRUd1dmM5a0RnTlRlOUh4c0dVN3Vrak5OWlZ1Nkhpa21aZ09KQmdlYUNpcjRMNzFIWV9LQVV5UlFIUEh6RHFDRXpzLXIwRldibXhrYWFXUmlSSzQ2al9sREc5aVE5Yk9OTml4OTJSbXlIaE8wRnJvUXJGNUVXUV9nLV92SzFQZjhOTUUzYnpSWDZNeXhfeDNVQXpDUQ%3D%3D","poToken":"MpgE27FQPE7N3l7b9UR1cHQcTyqElsSY7vnBekj1mkqrL9_UwomxCmOGC5WFKiWZuBupQPOE6l1MX7VlsqaefweaCw6OUJ-elFjF9mkvvLVSni48B6CzFPlG_CDoTEYlqULi9zH6v23NHJXfE-A2qezuJhABKRQaJFXuCvItj1HhdACXSo-W5zZ6JxScV_u7t8uKrcOnWeng1ENWXmSMtnWBpicQOQrdyCkB62qcLCwa2R3hHci6LoLk0TeoRNR2DvH2UjFHxOSVDbF8MVRD9gHD388aUcoaYz8lVT7rXYcnS8UHxYWIx1N5bz_Q29wU1t0kr7oE007mUz5VKf21vWsSmRRuvq4qIWhPs185dt4MTPjJyITN_ZRbda5Ou7cVdUEzXLlGc6Bs74bwB5BgYuj4F-tLx_GHCIBYP6LO6BLWQBvFYNfACN_5AYyOLImq0sAiyhwzOqtCqoFVxLzRyQKEwV9QFKgpVe8HRi7Oyp-ep6MPu4RUQz29ONCRqRywcAgo_0GPHgZARpMDNUQSEkCFNiGwI96Y3SLBCMAZWCRIBh-VqfTcplpMGMamjFmPBGK736Ej_zEPNm38vgeY5PgMnVRZCohHvKJ4LE9qvf1T042YtlTVIPuiEnUkvwnBEiMPrA5II6Qs80adm6o2sntQJDL-MmgiOlLjQiUToBMSKSpL2pDxDKDUIRrmC54ysDVxgCgYBxGFTmw=","expiresAt":"2026-12-24T23:36:25.461Z"}
 genonce rc=0
-=== yt-dlp player_client=web (PO) ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=web', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+=== yt-dlp web po_token-semicolon ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web;po_token=web+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
-[debug] JS runtimes: none
+[debug] JS runtimes: node-24.24.0
 [debug] Proxy map: {}
 [debug] Request Handlers: urllib, requests
 [debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
@@ -81,12 +81,11 @@ genonce rc=0
 [debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
-[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
-[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
-[youtube] XWv1Ajc3tfU: Downloading web player API JSON
+[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
 [debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
@@ -99,14 +98,16 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
-=== yt-dlp player_client=android (PO) ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=android', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+--- server log after web po_token-semicolon ---
+Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
+=== yt-dlp web po_token-comma ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web,po_token=web+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1021-aws-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
 [debug] exe versions: none
 [debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
-[debug] JS runtimes: none
+[debug] JS runtimes: node-24.24.0
 [debug] Proxy map: {}
 [debug] Request Handlers: urllib, requests
 [debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
@@ -117,15 +118,15 @@ exit=1
 [debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
 [debug] [youtube] [pot] PO Token Cache Providers: memory
 [debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
-[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node (unavailable), quickjs (unavailable)
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] XWv1Ajc3tfU: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
-[youtube] XWv1Ajc3tfU: Downloading initial data API JSON
-[youtube] XWv1Ajc3tfU: Downloading android player API JSON
-[debug] [youtube] XWv1Ajc3tfU: android player response playability status: LOGIN_REQUIRED
+WARNING: [youtube] Skipping unsupported client "po_token=web+gvs"
+[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
+[debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
-ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
   File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
     ie_result = self._real_extract(url)
   File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/youtube/_video.py", line 4244, in _real_extract
@@ -135,6 +136,45 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. Use --cooki
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
+--- server log after web po_token-comma ---
+Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
+=== yt-dlp web po_token-all ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web;po_token=web+gvs,web+player,android+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+[debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
+[debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] exe versions: none
+[debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
+[debug] JS runtimes: node-24.24.0
+[debug] Proxy map: {}
+[debug] Request Handlers: urllib, requests
+[debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
+[debug] Loaded 1748 extractors
+[debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
+[debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
+[debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
+[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
+[debug] [youtube] [pot] PO Token Cache Providers: memory
+[debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
+[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
+[youtube] XWv1Ajc3tfU: Downloading webpage
+[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
+[debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
+    ie_result = self._real_extract(url)
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/youtube/_video.py", line 4244, in _real_extract
+    self.raise_no_formats(reason, expected=True)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 1274, in raise_no_formats
+    raise ExtractorError(msg, expected=expected, video_id=video_id)
+
+exit=1
+--- server log after web po_token-all ---
+Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 --- potserver tail ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 success=0
