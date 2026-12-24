@@ -72,9 +72,9 @@ jobs:
             [ -s /tmp/tutorial.mp4 ] && ok=1
             echo "--- server log after $1 ---" >> "$LOG"; tail -5 /tmp/potserver.log >> "$LOG" 2>&1
           }
-          attempt "web+gvs" "web+gvs"
-          [ $ok -eq 0 ] && attempt "web+gvs+webplayer" "web+gvs,web+player"
-          [ $ok -eq 0 ] && attempt "gvs-only" "gvs"
+          attempt "web.gvs+bgutil:http" "web.gvs+bgutil:http"
+          [ $ok -eq 0 ] && attempt "web.player+bgutil:http" "web.player+bgutil:http"
+          [ $ok -eq 0 ] && attempt "script-node" "web.gvs+bgutil:script-node"
           echo "--- potserver tail ---" >> "$LOG"; tail -15 /tmp/potserver.log >> "$LOG" 2>&1; echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
