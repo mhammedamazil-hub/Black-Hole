@@ -40,12 +40,17 @@ jobs:
           echo "--- installing yt-dlp + PO plugin ---" >> "$LOG"
           pip install -U yt-dlp bgutil-ytdlp-pot-provider >> "$LOG" 2>&1
           echo "--- fetching bgutil tarball ---" >> "$LOG"
-          curl -sL --max-time 120 https://codeload.github.com/Brainicism/bgutil-ytdlp-pot-provider/tar.gz/refs/heads/main -o /tmp/bgutil.tgz
-          echo "tarball rc=$? size=$(stat -c%s /tmp/bgutil.tgz 2>/dev/null)" >> "$LOG"
+          curl -sL --max-time 120 -w "tarball http=%{http_code} size=%{size_download}\n" https://api.github.com/repos/Brainicism/bgutil-ytdlp-pot-provider/tarball/HEAD -o /tmp/bgutil.tgz >> "$LOG" 2>&1
           rm -rf "$HOME/bgutil-ytdlp-pot-provider"
           mkdir -p "$HOME/bgutil-ytdlp-pot-provider"
           tar xzf /tmp/bgutil.tgz -C "$HOME/bgutil-ytdlp-pot-provider" --strip-components=1 >> "$LOG" 2>&1
           echo "extract rc=$?" >> "$LOG"
+          if [ ! -d "$HOME/bgutil-ytdlp-pot-provider/server" ]; then
+            echo "tarball failed, falling back to git clone" >> "$LOG"
+            rm -rf "$HOME/bgutil-ytdlp-pot-provider"
+            timeout 180 git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
+            echo "clone rc=$?" >> "$LOG"
+          fi
           ls "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
           echo "--- npm ci + build ---" >> "$LOG"
           ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; echo "npmci rc=$?" >> "$LOG"; timeout 300 npm run build >> "$LOG" 2>&1; echo "build rc=$?" >> "$LOG"; ls build >> "$LOG" 2>&1 )
