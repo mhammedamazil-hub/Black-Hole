@@ -2,12 +2,11 @@ name: Fetch tutorial frames
 
 # Downloads the Alaskan FX tutorial on the runner, extracts frames, and
 # commits them to this branch for visual analysis by the agent.
-# YouTube Answers datacenter IPs from GitHub runners with a
-# LOGIN_REQUIRED bot check; a local bgutil PO-token provider server
-# (Brainicism/bgutil-ytdlp-pot-provider) supplies the tokens yt-dlp
-# needs. Triggered only when this workflow file itself changes; the
-# bot's commit carries [skip ci]. The download log is committed too,
-# so failures are diagnosable from the repo alone.
+# YouTube answers datacenter IPs from GitHub runners with a
+# LOGIN_REQUIRED bot check; a local bgutil PO-token provider supplies
+# the tokens yt-dlp needs. Triggered only when this workflow file
+# itself changes; the bot's commit carries [skip ci]. The download
+# log is committed too, so failures are diagnosable from the repo.
 
 on:
   push:
@@ -29,31 +28,33 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install yt-dlp + PO token plugin
+      - name: Install yt-dlp + PO token plugin; build provider
         run: |
-          pip install -U yt-dlp bgutil-ytdlp-pot-provider 2>&1 | tail -3
-          yt-dlp --version
-
-      - name: Build + start PO token provider server
-        run: |
-          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider /tmp/bgutil
-          cd /tmp/bgutil/server
-          npm ci --no-audit --no-fund 2>&1 | tail -2
-          npm run build 2>&1 | tail -2
-          nohup node build/main.js > /tmp/potserver.log 2>&1 &
-          sleep 4
-          curl -s http://127.0.0.1:4416/ping || true
-          echo "--- potserver log ---"; cat /tmp/potserver.log
+          mkdir -p tutorial-frames
+          LOG=tutorial-frames/DOWNLOAD_LOG.txt
+          : > "$LOG"
+          pip install -U yt-dlp bgutil-ytdlp-pot-provider >> "$LOG" 2>&1
+          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
+          cd "$HOME/bgutil-ytdlp-pot-provider/server"
+          npm ci --no-audit --no-fund >> "$LOG" 2>&1
+          npm run build >> "$LOG" 2>&1
+          echo "--- server dir ---" >> "$LOG"; ls -la >> "$LOG" 2>&1
+          echo "--- build dir ---" >> "$LOG"; ls -la build >> "$LOG" 2>&1
+          if [ -f build/main.js ]; then
+            nohup node build/main.js > /tmp/potserver.log 2>&1 &
+            sleep 4
+            echo "--- pot ping ---" >> "$LOG"
+            curl -s http://127.0.0.1:4416/ping >> "$LOG" 2>&1 || true
+            echo >> "$LOG"
+          fi
 
       - name: Download tutorial video (with PO tokens)
         id: dl
         run: |
           set +e
-          mkdir -p tutorial-frames
           LOG=tutorial-frames/DOWNLOAD_LOG.txt
-          : > "$LOG"
           ok=0
-          for client in web android web_safari; do
+          for client in web android; do
             echo "=== yt-dlp player_client=$client (PO) ===" >> "$LOG"
             yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 \
               --extractor-args "youtube:player_client=$client" \
@@ -84,7 +85,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898280+github-actions[bot]@users.noreply.github.com"
-          rm -f tutorial-frames/DOWNLOAD_LOG.txt.orig
           git add tutorial-frames
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "chore(frames): tutorial frames/log for visual analysis [skip ci]"
