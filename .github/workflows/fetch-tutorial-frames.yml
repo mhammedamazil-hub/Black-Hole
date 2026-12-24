@@ -54,6 +54,12 @@ jobs:
           ls "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
           echo "--- npm ci + build ---" >> "$LOG"
           ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; echo "npmci rc=$?" >> "$LOG"; echo "--- package scripts ---" >> "$LOG"; jq '.scripts' package.json >> "$LOG" 2>&1; timeout 300 npm run build >> "$LOG" 2>&1; echo "npm-build rc=$?" >> "$LOG"; if [ ! -f build/generate_once.js ]; then timeout 300 npx tsc >> "$LOG" 2>&1; echo "tsc rc=$?" >> "$LOG"; fi; ls build >> "$LOG" 2>&1 )
+          echo "--- starting PO server ---" >> "$LOG"
+          ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && nohup node build/main.js > /tmp/potserver.log 2>&1 & )
+          sleep 4
+          curl -s --max-time 10 http://127.0.0.1:4416/ping >> "$LOG" 2>&1; echo " ping rc=$?" >> "$LOG"
+          echo "--- manual generate_once test ---" >> "$LOG"
+          timeout 60 node "$HOME/bgutil-ytdlp-pot-provider/server/build/generate_once.js" XWv1Ajc3tfU >> "$LOG" 2>&1; echo "genonce rc=$?" >> "$LOG"
           for client in web android; do
             echo "=== yt-dlp player_client=$client (PO) ===" >> "$LOG"
             yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 \
@@ -65,7 +71,7 @@ jobs:
             echo "exit=$?" >> "$LOG"
             if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
           done
-          echo "success=$ok" >> "$LOG"
+          echo "--- potserver tail ---" >> "$LOG"; tail -15 /tmp/potserver.log >> "$LOG" 2>&1; echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
