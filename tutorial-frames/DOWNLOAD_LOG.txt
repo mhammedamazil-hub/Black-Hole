@@ -1,48 +1,15 @@
---- storyboard from watch page ---
-watch page bytes: 1450496
-
-spec url: 
---- cobalt community instances ---
-instances bytes: 
-head: cannot open '/tmp/cobalt-inst.json' for reading: No such file or directory
-
---- invidious direct probes ---
-=== invidious yewtu.be ===
-jq: parse error: Invalid numeric literal at line 1, column 7
-=== invidious invidious.nerdvpn.de ===
-jq: parse error: Invalid numeric literal at line 1, column 7
-=== invidious invidious.fdn.fr ===
-jq: parse error: Invalid numeric literal at line 1, column 7
-=== invidious inv.nadeko.net ===
-jq: parse error: Invalid numeric literal at line 1, column 9
-=== invidious invidious.privacyredirect.com ===
-jq: parse error: Invalid numeric literal at line 1, column 9
---- yt-dlp impersonate (last resort) ---
-Defaulting to user installation because normal site-packages is not writeable
-Collecting yt-dlp
-  Downloading yt_dlp-2026.12.12-py3-none-any.whl.metadata (185 kB)
-Collecting curl-cffi
-  Downloading curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (18 kB)
-Collecting cffi>=2.1.1 (from curl-cffi)
-  Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
-Collecting certifi>=2026.10.19 (from curl-cffi)
-  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
-Collecting pycparser (from cffi>=2.1.1->curl-cffi)
-  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
-Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 58.8 MB/s eta 0:00:00
-Downloading curl_cffi-0.17.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (13.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.7/13.7 MB 84.8 MB/s eta 0:00:00
-Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
-Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
-Downloading pycparser-3.12-py3-none-any.whl (62 kB)
-Installing collected packages: yt-dlp, pycparser, certifi, cffi, curl-cffi
-
-Successfully installed certifi-2026.11.20 cffi-2.1.1 curl-cffi-0.17.1 pycparser-3.12 yt-dlp-2026.12.12
-[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
-[youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
-ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-exit=1
-success=0
-ls: cannot access '/tmp/tutorial.mp4': No such file or directory
+--- archive.org probe ---
+meta http=200
+{}
+youtube-XWv1Ajc3tfU
+youtube-Xtz4AJx_AUo
+item XWv1Ajc3tfU files:
+item youtube-XWv1Ajc3tfU files:
+185041903 XWv1Ajc3tfU.mp4
+139449773 XWv1Ajc3tfU.webm
+downloading https://archive.org/download/youtube-XWv1Ajc3tfU/XWv1Ajc3tfU.mp4
+IA youtube-XWv1Ajc3tfU OK
+--- final server log ---
+tail: cannot open '/tmp/potserver.log' for reading: No such file or directory
+success=1
+-rw-r--r-- 1 runner runner 185041903 Dec 24 17:52 /tmp/tutorial.mp4
