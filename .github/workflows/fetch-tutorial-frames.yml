@@ -60,6 +60,11 @@ jobs:
           curl -s --max-time 10 http://127.0.0.1:4416/ping >> "$LOG" 2>&1; echo " ping rc=$?" >> "$LOG"
           echo "--- manual generate_once test ---" >> "$LOG"
           timeout 60 node "$HOME/bgutil-ytdlp-pot-provider/server/build/generate_once.js" XWv1Ajc3tfU >> "$LOG" 2>&1; echo "genonce rc=$?" >> "$LOG"
+          echo "--- manual token endpoint probes ---" >> "$LOG"
+          for ep in token get_pot getToken; do
+            echo "POST /$ep:" >> "$LOG"
+            curl -s --max-time 30 -X POST http://127.0.0.1:4416/$ep -H 'Content-Type: application/json' -d '{"videoId":"XWv1Ajc3tfU","context":"gvs","client":"web"}' >> "$LOG" 2>&1; echo " rc=$?" >> "$LOG"
+          done
           attempt() {
             echo "=== yt-dlp $1 ===" >> "$LOG"
             yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --js-runtimes node \
@@ -72,9 +77,9 @@ jobs:
             [ -s /tmp/tutorial.mp4 ] && ok=1
             echo "--- server log after $1 ---" >> "$LOG"; tail -5 /tmp/potserver.log >> "$LOG" 2>&1
           }
-          attempt "web.gvs+bgutil:http" "web.gvs+bgutil:http"
-          [ $ok -eq 0 ] && attempt "web.player+bgutil:http" "web.player+bgutil:http"
-          [ $ok -eq 0 ] && attempt "script-node" "web.gvs+bgutil:script-node"
+          attempt "web.gvs+bgutil:http-2.0.2" "web.gvs+bgutil:http-2.0.2"
+          [ $ok -eq 0 ] && attempt "web.player+bgutil:http-2.0.2" "web.player+bgutil:http-2.0.2"
+          [ $ok -eq 0 ] && attempt "script-node-ver" "web.gvs+bgutil:script-node-2.0.2"
           echo "--- potserver tail ---" >> "$LOG"; tail -15 /tmp/potserver.log >> "$LOG" 2>&1; echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
