@@ -5,7 +5,7 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 69.1 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 245.6 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
@@ -33,7 +33,7 @@ npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
 npm warn EBADENGINE }
 npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
 
-added 320 packages in 3s
+added 320 packages in 5s
 npmci rc=0
 --- package scripts ---
 {
@@ -45,7 +45,7 @@ npm error Missing script: "build"
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_36_08_612Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_37_25_499Z-debug-0.log
 npm-build rc=1
 tsc rc=0
 generate_once.js
@@ -57,14 +57,14 @@ session_manager.js.map
 utils.js
 utils.js.map
 --- starting PO server ---
-{"server_uptime":4.006067529,"version":"2.0.2"} ping rc=0
+{"server_uptime":4.008377874,"version":"2.0.2"} ping rc=0
 --- manual generate_once test ---
 error: too many arguments. Expected 0 arguments but got 1: XWv1Ajc3tfU.
 No content binding provided, generating visitor data via Innertube...
-{"contentBinding":"CgtVLUdmaTZzUllKYyiOsLXZBjIKCgJVUxIEGgAgFUgBYq0CCqoCQ3R3QkNBVVNqZ0VCcmRwT0NZMVp4MXZRMzBUVF9wQm5jUy1XT29lMldwdGhHay1ET293dFBGZnhXc1EtV2U3U0RNSDdEUkxNb29meDlKd2N0cHBZSEMyTzFNOXMzWjM3UnZ4OWxwR1JCUE5sUWdxY28wVlI1eWlpZ0ZnSXNJdExxdUdIdVRkUUpXaXRwdUI5Vi1TRE9XRUd1dmM5a0RnTlRlOUh4c0dVN3Vrak5OWlZ1Nkhpa21aZ09KQmdlYUNpcjRMNzFIWV9LQVV5UlFIUEh6RHFDRXpzLXIwRldibXhrYWFXUmlSSzQ2al9sREc5aVE5Yk9OTml4OTJSbXlIaE8wRnJvUXJGNUVXUV9nLV92SzFQZjhOTUUzYnpSWDZNeXhfeDNVQXpDUQ%3D%3D","poToken":"MpgE27FQPE7N3l7b9UR1cHQcTyqElsSY7vnBekj1mkqrL9_UwomxCmOGC5WFKiWZuBupQPOE6l1MX7VlsqaefweaCw6OUJ-elFjF9mkvvLVSni48B6CzFPlG_CDoTEYlqULi9zH6v23NHJXfE-A2qezuJhABKRQaJFXuCvItj1HhdACXSo-W5zZ6JxScV_u7t8uKrcOnWeng1ENWXmSMtnWBpicQOQrdyCkB62qcLCwa2R3hHci6LoLk0TeoRNR2DvH2UjFHxOSVDbF8MVRD9gHD388aUcoaYz8lVT7rXYcnS8UHxYWIx1N5bz_Q29wU1t0kr7oE007mUz5VKf21vWsSmRRuvq4qIWhPs185dt4MTPjJyITN_ZRbda5Ou7cVdUEzXLlGc6Bs74bwB5BgYuj4F-tLx_GHCIBYP6LO6BLWQBvFYNfACN_5AYyOLImq0sAiyhwzOqtCqoFVxLzRyQKEwV9QFKgpVe8HRi7Oyp-ep6MPu4RUQz29ONCRqRywcAgo_0GPHgZARpMDNUQSEkCFNiGwI96Y3SLBCMAZWCRIBh-VqfTcplpMGMamjFmPBGK736Ej_zEPNm38vgeY5PgMnVRZCohHvKJ4LE9qvf1T042YtlTVIPuiEnUkvwnBEiMPrA5II6Qs80adm6o2sntQJDL-MmgiOlLjQiUToBMSKSpL2pDxDKDUIRrmC54ysDVxgCgYBxGFTmw=","expiresAt":"2026-12-24T23:36:25.461Z"}
+{"contentBinding":"CgtBLVVIWnl4b25COCjdsLXZBjIKCgJVUxIEGgAgWEgBYrECCq4CQ3Q4QkNBVVNrUUVCcmRwT0NSdktBNTZTMURLVWRZUXNSMzN1NnhLSUVYQldSb29fU0xkcDFkZ2xJQVRkT0haV1U2ZTVjUjYzZDBHZGk2N2dRSl9iRWFiYXFOQllfLV93OExYWW1iWldmaDBqUTlERU1zYzVWdVdKdkF3NTFqLV9aakRXV2MzUXJEbFhpQ2JGUGtENFQ0UnZmUV84ckh6ZGVWdHRIM0FwRk1fXzEwT1hwdm9jeGpXNFFhRVZtQWJ6dkRsSF9GTk9TeXdYS0FVeVJRSFBIekRxclZUMjcyZXBCN2VpV1VnenA2ODZnUGtabGdGY2FNNEdFVGQxSDJYTHdYcDRnblNBX25GMXA5eGNxLTkwa0VZQ3Z1RzBzSTZDTjVyNE5EbzBBWXRFQ0E%3D","poToken":"MpoEneQ41b3Yt9-doC0PCjYHsdLlGocrjDnpQIZ8Setn9Cm7KYIUoL_DObWFECRmKsgVMIZMQZwH3k0P4SmDQtjDBACIMU5RcZJ65KUXFsMnMZ4EliWX3d29FRXjZ_70g7VYFjqBhp_dNsNoRokLKTvdVAdZ1xyhfYfxq4U4bC5FEnGws9xcu-qeHgF1dZCT9CJtcDpfQwyKGYo_ObcOuDDRSBd2RvpnzSc0z91mb9bXmAXmDBFyKfdRuUPZugVrPT_y1g69MNG96yb9YrwXrqVm-WERKaWSjGIOKIpAN60jlwBvymvf-538xu-wHFmeDOzdGALsQ0KoBLG9B1WxFUyzfp_-7cocAqQlA9eASlHfDZIlPJfJfvGvfU_rDn-b7rDEkPwyP7mt89JmZKU130DFnCVub1DErDHM2Kc05it9ReyYi46T55JswqfNgU1ZMMOmOrxKalEnswWC_jqNy5JYYWGEN-S6K3dcY2kvgTo0mvLhdQJ5xGr-Q-gNty-NdZs5gFm19nEL150XrmUnSIEdVdyH3IHvELiN5GVZTvDP5vy0Bfk3RIHHcdqwzCUHASp81yMt697mNa6GagR7iSd2VPImvlgTYECWM6OyGEeLTKULw1C-3bK1uNObT763cfiteCi0nnWwfu0ZTL8z0hSUFyEMw8Pn6khnOkFf4LRtLQqkCnH_zZwbX5_vU-8Jou4gKBcHU4fpU4bEXA==","expiresAt":"2026-12-24T23:37:43.739Z"}
 genonce rc=0
-=== yt-dlp web po_token-semicolon ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web;po_token=web+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+=== yt-dlp web+gvs ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
 [debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
@@ -84,9 +84,14 @@ genonce rc=0
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+[youtube] XWv1Ajc3tfU: Downloading tv samsung client config
+[debug] [youtube] tv_samsung: Forcing "tcl" variant for player e03ac44d
         original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
-[debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading player e03ac44d-tcl
+[youtube] XWv1Ajc3tfU: Downloading tv samsung player API JSON
+[debug] [youtube] XWv1Ajc3tfU: tv_samsung player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading visionos player API JSON
+[debug] [youtube] XWv1Ajc3tfU: visionos player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
   File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
@@ -98,10 +103,10 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
---- server log after web po_token-semicolon ---
+--- server log after web+gvs ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
-=== yt-dlp web po_token-comma ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web,po_token=web+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+=== yt-dlp web+gvs+webplayer ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web+gvs,web+player', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
 [debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
@@ -121,10 +126,14 @@ Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-WARNING: [youtube] Skipping unsupported client "po_token=web+gvs"
-[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+[youtube] XWv1Ajc3tfU: Downloading tv samsung client config
+[debug] [youtube] tv_samsung: Forcing "tcl" variant for player e03ac44d
         original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
-[debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading player e03ac44d-tcl
+[youtube] XWv1Ajc3tfU: Downloading tv samsung player API JSON
+[debug] [youtube] XWv1Ajc3tfU: tv_samsung player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading visionos player API JSON
+[debug] [youtube] XWv1Ajc3tfU: visionos player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
   File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
@@ -136,10 +145,10 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
---- server log after web po_token-comma ---
+--- server log after web+gvs+webplayer ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
-=== yt-dlp web po_token-all ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web;po_token=web+gvs,web+player,android+gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+=== yt-dlp gvs-only ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=gvs', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
 [debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
@@ -159,9 +168,15 @@ Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 [debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
 [youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
 [youtube] XWv1Ajc3tfU: Downloading webpage
-[debug] [youtube] web: Forcing "tcl" variant for player e03ac44d
+[youtube] XWv1Ajc3tfU: Downloading tv samsung client config
+[debug] [youtube] tv_samsung: Forcing "tcl" variant for player e03ac44d
         original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
-[debug] [youtube] XWv1Ajc3tfU: web player response playability status: LOGIN_REQUIRED
+WARNING: [youtube] Invalid po_token configuration format. Expected "CLIENT.CONTEXT+PO_TOKEN", got "gvs"
+[youtube] XWv1Ajc3tfU: Downloading player e03ac44d-tcl
+[youtube] XWv1Ajc3tfU: Downloading tv samsung player API JSON
+[debug] [youtube] XWv1Ajc3tfU: tv_samsung player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading visionos player API JSON
+[debug] [youtube] XWv1Ajc3tfU: visionos player response playability status: LOGIN_REQUIRED
 WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
 ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
   File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
@@ -173,7 +188,7 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
---- server log after web po_token-all ---
+--- server log after gvs-only ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 --- potserver tail ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
