@@ -3,13 +3,15 @@ meta http=200
 {}
 youtube-XWv1Ajc3tfU
 youtube-Xtz4AJx_AUo
-item XWv1Ajc3tfU files:
 item youtube-XWv1Ajc3tfU files:
 185041903 XWv1Ajc3tfU.mp4
 139449773 XWv1Ajc3tfU.webm
 downloading https://archive.org/download/youtube-XWv1Ajc3tfU/XWv1Ajc3tfU.mp4
 IA youtube-XWv1Ajc3tfU OK
+--- extracting frames from video ---
+frames extracted: 0
+/home/runner/work/_temp/9fb9fac8-01ed-4fdb-a28e-aded8ce7a530.sh: line 190: ffprobe: command not found
 --- final server log ---
 tail: cannot open '/tmp/potserver.log' for reading: No such file or directory
 success=1
--rw-r--r-- 1 runner runner 185041903 Dec 24 17:52 /tmp/tutorial.mp4
+-rw-r--r-- 1 runner runner 185041903 Dec 24 17:56 /tmp/tutorial.mp4
