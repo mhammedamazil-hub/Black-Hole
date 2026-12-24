@@ -60,17 +60,21 @@ jobs:
           curl -s --max-time 10 http://127.0.0.1:4416/ping >> "$LOG" 2>&1; echo " ping rc=$?" >> "$LOG"
           echo "--- manual generate_once test ---" >> "$LOG"
           timeout 60 node "$HOME/bgutil-ytdlp-pot-provider/server/build/generate_once.js" XWv1Ajc3tfU >> "$LOG" 2>&1; echo "genonce rc=$?" >> "$LOG"
-          for client in web android; do
-            echo "=== yt-dlp player_client=$client (PO) ===" >> "$LOG"
-            yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 \
-              --extractor-args "youtube:player_client=$client" \
+          attempt() {
+            echo "=== yt-dlp $1 ===" >> "$LOG"
+            yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --js-runtimes node \
+              --extractor-args "$2" \
               -f "bv*[height<=720]+ba/b[height<=720]/b" \
               --merge-output-format mp4 \
               -o /tmp/tutorial.mp4 \
               "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
             echo "exit=$?" >> "$LOG"
-            if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
-          done
+            [ -s /tmp/tutorial.mp4 ] && ok=1
+            echo "--- server log after $1 ---" >> "$LOG"; tail -5 /tmp/potserver.log >> "$LOG" 2>&1
+          }
+          attempt "web po_token-semicolon" "youtube:player_client=web;po_token=web+gvs"
+          [ $ok -eq 0 ] && attempt "web po_token-comma" "youtube:player_client=web,po_token=web+gvs"
+          [ $ok -eq 0 ] && attempt "web po_token-all" "youtube:player_client=web;po_token=web+gvs,web+player,android+gvs"
           echo "--- potserver tail ---" >> "$LOG"; tail -15 /tmp/potserver.log >> "$LOG" 2>&1; echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
