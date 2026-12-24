@@ -53,7 +53,7 @@ jobs:
           fi
           ls "$HOME/bgutil-ytdlp-pot-provider" >> "$LOG" 2>&1
           echo "--- npm ci + build ---" >> "$LOG"
-          ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; echo "npmci rc=$?" >> "$LOG"; timeout 300 npm run build >> "$LOG" 2>&1; echo "build rc=$?" >> "$LOG"; ls build >> "$LOG" 2>&1 )
+          ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; echo "npmci rc=$?" >> "$LOG"; echo "--- package scripts ---" >> "$LOG"; jq '.scripts' package.json >> "$LOG" 2>&1; timeout 300 npm run build >> "$LOG" 2>&1; echo "npm-build rc=$?" >> "$LOG"; if [ ! -f build/generate_once.js ]; then timeout 300 npx tsc >> "$LOG" 2>&1; echo "tsc rc=$?" >> "$LOG"; fi; ls build >> "$LOG" 2>&1 )
           for client in web android; do
             echo "=== yt-dlp player_client=$client (PO) ===" >> "$LOG"
             yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 \
