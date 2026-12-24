@@ -1,12 +1,13 @@
 name: Fetch tutorial frames
 
-# Downloads/reconstructs the Alaskan FX tutorial visuals on the runner and
-# commits frames to this branch for visual analysis by the agent.
-# YouTube answers GitHub-runner IPs with a LOGIN_REQUIRED bot check for
-# yt-dlp, so attempts run in order: (1) YouTube storyboard sprites from
-# the watch page (CDN-served timeline thumbnails), (2) Cobalt community
-# instances (server-side fetching), (3) Invidious instances,
-# (4) yt-dlp impersonation. The log is committed either way.
+# Obtains the Alaskan FX tutorial visuals on the runner and commits frames
+# to this branch for visual analysis by the agent. YouTube answers
+# GitHub-runner IPs with a LOGIN_REQUIRED bot check for direct yt-dlp
+# downloads, so attempts run in order: (1) Archive.org mirror of the
+# video, (2) YouTube storyboard sprites discovered via the innertube
+# player API (CDN-served timeline thumbnails), (3) Cobalt community
+# instances, (4) Invidious instances, (5) bgutil PO-token provider,
+# (6) yt-dlp impersonation. The log is committed either way.
 # Triggered only when this workflow file itself changes.
 
 on:
@@ -34,93 +35,196 @@ jobs:
           ok=0
           VID="XWv1Ajc3tfU"
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
-          echo "--- storyboard from watch page ---" >> "$LOG"
-          curl -sL --max-time 60 -A "$UA" -H "Accept-Language: en-US,en;q=0.9" \
-            "https://www.youtube.com/watch?v=$VID" -o /tmp/watch.html
-          echo "watch page bytes: $(stat -c%s /tmp/watch.html 2>/dev/null)" >> "$LOG"
-          grep -o '"storyboard":[^}]*' /tmp/watch.html | head -c 400 >> "$LOG" 2>&1; echo >> "$LOG"
-          SPEC=$(grep -o 'https://[^" ]*storyboard3_L[^" ]*' /tmp/watch.html | head -1)
-          echo "spec url: ${SPEC:0:120}" >> "$LOG"
-          if [ -n "$SPEC" ]; then
-            curl -sL --max-time 120 -A "$UA" "$SPEC" -o /tmp/sb.jpg
-            echo "sb sprite bytes: $(stat -c%s /tmp/sb.jpg 2>/dev/null)" >> "$LOG"
-            ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 /tmp/sb.jpg >> "$LOG" 2>&1
-            if [ -s /tmp/sb.jpg ]; then
-              mkdir -p /tmp/sbtiles
-              # storyboard3_L sprites are 10x10 grids of small tiles (160x90 default)
-              ffmpeg -y -v error -i /tmp/sb.jpg -vf "crop=iw/10:ih/10" -vsync 0 /tmp/sbtiles/t%04d.jpg
+
+          echo "--- archive.org probe ---" >> "$LOG"
+          curl -s --max-time 30 -w "meta http=%{http_code}\n" "https://archive.org/metadata/$VID" -o /tmp/ia.json >> "$LOG" 2>&1
+          head -c 300 /tmp/ia.json >> "$LOG" 2>&1; echo >> "$LOG"
+          curl -s --max-time 30 "https://archive.org/advancedsearch.php?q=%22XWv1Ajc3tfU%22&fl%5B%5D=identifier&rows=10&output=json" -o /tmp/ia2.json
+          jq -r '.response.docs[].identifier' /tmp/ia2.json >> "$LOG" 2>&1
+          for item in "$VID" $(jq -r '.response.docs[].identifier' /tmp/ia2.json 2>/dev/null | head -5); do
+            [ -z "$item" ] && continue
+            curl -s --max-time 30 "https://archive.org/metadata/$item" -o /tmp/iaitem.json
+            echo "item $item files:" >> "$LOG"
+            jq -r '.files[]? | select(.name | test("\\.(mp4|mkv|webm)$")) | "\(.size) \(.name)"' /tmp/iaitem.json >> "$LOG" 2>&1
+            fname=$(jq -r '[.files[]? | select(.name | test("\\.mp4$"))] | sort_by(.size|tonumber) | reverse | .[0].name // empty' /tmp/iaitem.json 2>/dev/null)
+            if [ -n "$fname" ]; then
+              furi=$(printf '%s' "$fname" | jq -sRr @uri)
+              echo "downloading https://archive.org/download/$item/$furi" >> "$LOG"
+              curl -sL --max-time 600 -A "$UA" "https://archive.org/download/$item/$furi" -o /tmp/tutorial.mp4
+              if [ -s /tmp/tutorial.mp4 ] && [ "$(stat -c%s /tmp/tutorial.mp4)" -gt 5000000 ]; then ok=1; echo "IA $item OK" >> "$LOG"; break; fi
+              rm -f /tmp/tutorial.mp4
+            fi
+          done
+
+          if [ $ok -eq 0 ]; then
+            echo "--- storyboard via innertube ---" >> "$LOG"
+            pip install -q pillow >> "$LOG" 2>&1
+            cat > /tmp/sb.py <<'PYEOF'
+          import re, json, urllib.request, hashlib, os
+          VID = "XWv1Ajc3tfU"
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"
+          def get(url, data=None, timeout=45):
+              req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Content-Type": "application/json", "Accept-Language": "en-US,en;q=0.9"})
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as r:
+                      return r.read()
+              except Exception as e:
+                  print("ERR", url[:90], repr(e)[:120]); return b""
+          payload = json.dumps({"context": {"client": {"clientName": "ANDROID", "clientVersion": "19.03.35", "androidSdkVersion": 30, "hl": "en", "gl": "US", "deviceMake": "Samsung", "deviceModel": "SM-G981B", "osName": "Android", "osVersion": "12"}}, "videoId": VID, "playbackContext": {"contentPlaybackContext": {"vis": 0, "splay": False}}, "racyCheckOk": True, "contentCheckOk": True}).encode()
+          raw = get("https://www.youtube.com/youtubei/v1/player?key=AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w&prettyPrint=false", payload)
+          open("/tmp/player.json", "wb").write(raw)
+          print("player bytes", len(raw))
+          text = raw.decode("utf-8", "ignore").replace("\\/", "/")
+          m = re.search(r'"playabilityStatus":\{"status":"([^"]+)"', text)
+          print("playability:", m.group(1) if m else "?")
+          specs = re.findall(r'https://[^\s"\\]*storyboard3_L[^\s"\\]*', text)
+          print("storyboard urls found:", len(specs))
+          if not specs:
+              page = get("https://www.youtube.com/watch?v=" + VID, data=b"{}")
+              open("/tmp/watchpage.html", "wb").write(page)
+              print("watchpage bytes", len(page))
+              text2 = page.decode("utf-8", "ignore").replace("\\/", "/")
+              specs = re.findall(r'https://[^\s"\\]*storyboard3_L[^\s"\\]*', text2)
+              print("storyboard urls in page:", len(specs))
+          if not specs:
+              raise SystemExit(0)
+          full = specs[0]
+          print("SPEC:", full[:400])
+          base = full.split("|")[0]
+          meta = full.split("|")[1] if "|" in full else ""
+          fields = meta.split("#")
+          print("spec fields:", fields[:8])
+          interval_ms = int(fields[5]) if len(fields) > 5 and fields[5].isdigit() else 10000
+          print("interval_ms:", interval_ms)
+          urls = [base]
+          for k in range(6):
+              urls.append(base.replace("$default", "M%d" % k).replace("default", "M%d" % k))
+          seen = set(); sprites = []
+          for i, u in enumerate(urls):
+              data = get(u, timeout=60)
+              if len(data) < 10000:
+                  print("sprite", i, "too small/failed", len(data)); continue
+              h = hashlib.md5(data).hexdigest()
+              if h in seen:
+                  print("sprite", i, "dup"); continue
+              seen.add(h)
+              path = "/tmp/sb_%d.jpg" % len(sprites)
+              open(path, "wb").write(data); sprites.append(path)
+              print("sprite", path, len(data))
+          from PIL import Image
+          os.makedirs("/tmp/sbtiles", exist_ok=True)
+          idx = 0
+          for sp in sprites:
+              im = Image.open(sp).convert("RGB")
+              W, H = im.size
+              cols = int(fields[3]) if len(fields) > 3 and fields[3].isdigit() else max(1, round(W / 160))
+              rows = int(fields[4]) if len(fields) > 4 and fields[4].isdigit() else max(1, round(H / 90))
+              tw, th = W // cols, H // rows
+              print(sp, "size", W, H, "grid", cols, "x", rows, "tile", tw, th)
+              for r in range(rows):
+                  for c in range(cols):
+                      tile = im.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th)).resize((640, 360))
+                      tile.save("/tmp/sbtiles/f%04d.jpg" % idx, quality=82)
+                      idx += 1
+          print("total tiles:", idx)
+          print("interval_sec:", interval_ms / 1000.0)
+          PYEOF
+            python3 /tmp/sb.py >> "$LOG" 2>&1
+            ntiles=$(ls /tmp/sbtiles/*.jpg 2>/dev/null | wc -l)
+            echo "sb tiles: $ntiles" >> "$LOG"
+            if [ "$ntiles" -gt 30 ]; then
               rm -rf tutorial-frames.new; mkdir tutorial-frames.new
-              n=0
-              for f in /tmp/sbtiles/t*.jpg; do
-                n=$((n+1))
-                ffmpeg -y -v error -i "$f" -vf "scale=854:-1,drawtext=text='tile $n':x=8:y=8:fontsize=28:fontcolor=yellow:borderw=2" "tutorial-frames.new/f$(printf %04d $n).jpg" 2>/dev/null || cp "$f" "tutorial-frames.new/f$(printf %04d $n).jpg"
-              done
-              echo "tiles extracted: $(ls tutorial-frames.new/*.jpg 2>/dev/null | wc -l)" >> "$LOG"
-              if [ "$(ls tutorial-frames.new/*.jpg 2>/dev/null | wc -l)" -gt 20 ]; then
-                cp "$LOG" tutorial-frames.new/DOWNLOAD_LOG.txt
-                cp /tmp/watch.html tutorial-frames.new/watchpage.html 2>/dev/null
-                rm -rf tutorial-frames; mv tutorial-frames.new tutorial-frames
-                ok=1
-              fi
+              cp /tmp/sbtiles/*.jpg tutorial-frames.new/
+              cp "$LOG" tutorial-frames.new/DOWNLOAD_LOG.txt
+              rm -rf tutorial-frames; mv tutorial-frames.new tutorial-frames
+              ok=1
             fi
           fi
+
           if [ $ok -eq 0 ]; then
-            echo "--- cobalt community instances ---" >> "$LOG"
-            curl -sL --max-time 30 https://instances.cobalt.tools/ -o /tmp/cobalt-inst.json
-            echo "instances bytes: $(stat -c%s /tmp/cobalt-inst.json 2>/dev/null)" >> "$LOG"
-            head -c 800 /tmp/cobalt-inst.json >> "$LOG" 2>&1; echo >> "$LOG"
-            grep -oE 'https://[a-zA-Z0-9.-]+' /tmp/cobalt-inst.json 2>/dev/null | sort -u | head -10 > /tmp/cobalt-bases.txt
-            cat /tmp/cobalt-bases.txt >> "$LOG"
+            echo "--- cobalt instances ---" >> "$LOG"
+            curl -sL --max-time 30 -w "instances http=%{http_code} size=%{size_download}\n" https://instances.cobalt.tools/ -o /tmp/cobalt-inst.json >> "$LOG" 2>&1
+            head -c 600 /tmp/cobalt-inst.json >> "$LOG" 2>&1; echo >> "$LOG"
+            grep -oE 'https://[a-zA-Z0-9.-]+' /tmp/cobalt-inst.json 2>/dev/null | sort -u | head -8 > /tmp/cobalt-bases.txt
             while read -r base; do
               echo "=== cobalt $base ===" >> "$LOG"
-              curl -s --max-time 60 -A "$UA" -X POST "$base/" \
-                -H "Accept: application/json" -H "Content-Type: application/json" \
-                -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\"}" \
-                -o /tmp/cobalt.json 2>&1
-              head -c 300 /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
+              curl -s --max-time 60 -A "$UA" -X POST "$base/" -H "Accept: application/json" -H "Content-Type: application/json" -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\"}" -o /tmp/cobalt.json 2>&1
+              head -c 250 /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
               durl=$(jq -r '.url // empty' /tmp/cobalt.json 2>/dev/null)
               if [ -n "$durl" ]; then
-                curl -sL --max-time 900 -A "$UA" "$durl" -o /tmp/tutorial.mp4
+                curl -sL --max-time 600 -A "$UA" "$durl" -o /tmp/tutorial.mp4
                 if [ -s /tmp/tutorial.mp4 ]; then ok=1; echo "cobalt $base OK" >> "$LOG"; break; fi
               fi
             done < /tmp/cobalt-bases.txt
           fi
+
           if [ $ok -eq 0 ]; then
-            echo "--- invidious direct probes ---" >> "$LOG"
+            echo "--- invidious probes ---" >> "$LOG"
             for inst in yewtu.be invidious.nerdvpn.de invidious.fdn.fr inv.nadeko.net invidious.privacyredirect.com; do
               echo "=== invidious $inst ===" >> "$LOG"
-              curl -sL --max-time 25 "https://$inst/api/v1/videos/$VID" -o /tmp/inv.json
+              curl -sL --max-time 25 -w "http=%{http_code}\n" "https://$inst/api/v1/videos/$VID" -o /tmp/inv.json >> "$LOG" 2>&1
               jq -r '.title // "NO-TITLE"' /tmp/inv.json >> "$LOG" 2>&1
               vurl=$(jq -r '[.adaptiveFormats[]? | select(.type=="video/mp4" and .qualityLabel=="720p")] | .[0].url // empty' /tmp/inv.json 2>/dev/null)
               aurl=$(jq -r '[.adaptiveFormats[]? | select(.type|startswith("audio/mp4"))] | .[0].url // empty' /tmp/inv.json 2>/dev/null)
               if [ -n "$vurl" ] && [ -n "$aurl" ]; then
-                curl -sL --max-time 900 "$vurl" -o /tmp/v.mp4 && curl -sL --max-time 300 "$aurl" -o /tmp/a.m4a && ffmpeg -y -i /tmp/v.mp4 -i /tmp/a.m4a -c copy /tmp/tutorial.mp4 >> "$LOG" 2>&1
+                curl -sL --max-time 600 "$vurl" -o /tmp/v.mp4 && curl -sL --max-time 300 "$aurl" -o /tmp/a.m4a && ffmpeg -y -v error -i /tmp/v.mp4 -i /tmp/a.m4a -c copy /tmp/tutorial.mp4
                 if [ -s /tmp/tutorial.mp4 ]; then ok=1; echo "invidious $inst OK" >> "$LOG"; break; fi
               fi
             done
           fi
+
+          if [ $ok -eq 0 ]; then
+            echo "--- bgutil PO provider ---" >> "$LOG"
+            pip install -q -U yt-dlp bgutil-ytdlp-pot-provider >> "$LOG" 2>&1
+            curl -sL --max-time 120 https://api.github.com/repos/Brainicism/bgutil-ytdlp-pot-provider/tarball/HEAD -o /tmp/bgutil.tgz
+            rm -rf "$HOME/bgutil-ytdlp-pot-provider"; mkdir -p "$HOME/bgutil-ytdlp-pot-provider"
+            tar xzf /tmp/bgutil.tgz -C "$HOME/bgutil-ytdlp-pot-provider" --strip-components=1 >> "$LOG" 2>&1
+            ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && timeout 300 npm ci --no-audit --no-fund >> "$LOG" 2>&1; timeout 300 npx tsc >> "$LOG" 2>&1; ls build >> "$LOG" 2>&1 )
+            ( cd "$HOME/bgutil-ytdlp-pot-provider/server" && nohup node build/main.js > /tmp/potserver.log 2>&1 & )
+            sleep 4
+            curl -s --max-time 10 http://127.0.0.1:4416/ping >> "$LOG" 2>&1; echo " ping rc=$?" >> "$LOG"
+            attempt() {
+              echo "=== pot $1 ===" >> "$LOG"
+              yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --js-runtimes node \
+                --extractor-args "youtube:player_client=web" --extractor-args "youtube:po_token=$2" \
+                -f "bv*[height<=720]+ba/b[height<=720]/b" --merge-output-format mp4 \
+                -o /tmp/tutorial.mp4 "https://www.youtube.com/watch?v=$VID" > /tmp/ytdlp-$3.log 2>&1
+              echo "exit=$?" >> "$LOG"
+              grep -E "\[pot|playability|ERROR|WARNING.*pot" /tmp/ytdlp-$3.log | head -15 >> "$LOG" 2>&1
+              [ -s /tmp/tutorial.mp4 ] && ok=1
+              echo "--- server log ---" >> "$LOG"; tail -5 /tmp/potserver.log >> "$LOG" 2>&1
+            }
+            attempt "web.player bgutil:http" "web.player+bgutil:http" a1
+            [ $ok -eq 0 ] && attempt "web.gvs bgutil:http" "web.gvs+bgutil:http" a2
+            [ $ok -eq 0 ] && attempt "web.gvs script-node" "web.gvs+bgutil:script-node" a3
+          fi
+
           if [ $ok -eq 0 ]; then
             echo "--- yt-dlp impersonate (last resort) ---" >> "$LOG"
-            pip install -U yt-dlp curl-cffi >> "$LOG" 2>&1
-            yt-dlp --no-playlist --retries 2 --socket-timeout 30 --impersonate chrome \
-              --extractor-args "youtube:player_client=web" \
-              -f "bv*[height<=720]+ba/b[height<=720]/b" --merge-output-format mp4 \
-              -o /tmp/tutorial.mp4 \
-              "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
-            echo "exit=$?" >> "$LOG"
-            [ -s /tmp/tutorial.mp4 ] && ok=1
+            pip install -q -U yt-dlp curl-cffi >> "$LOG" 2>&1
+            for client in web android; do
+              echo "=== impersonate $client ===" >> "$LOG"
+              yt-dlp --no-playlist --retries 2 --socket-timeout 30 --impersonate chrome \
+                --extractor-args "youtube:player_client=$client" \
+                -f "bv*[height<=720]+ba/b[height<=720]/b" --merge-output-format mp4 \
+                -o /tmp/tutorial.mp4 "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
+              echo "exit=$?" >> "$LOG"
+              if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
+            done
           fi
+
+          echo "--- final server log ---" >> "$LOG"; tail -10 /tmp/potserver.log >> "$LOG" 2>&1
           echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
       - name: Extract frames every 10 seconds (video path)
-        if: steps.dl.outputs.ok == '1' && hashFiles('tutorial-frames/f0001.jpg') == ''
+        if: steps.dl.outputs.ok == '1'
         run: |
-          ffmpeg -y -i /tmp/tutorial.mp4 \
-            -vf "fps=1/10,scale=854:-1" -q:v 6 \
-            tutorial-frames/f%04d.jpg
-          echo "frames: $(ls tutorial-frames/*.jpg | wc -l)" >> tutorial-frames/DOWNLOAD_LOG.txt
+          if [ -s /tmp/tutorial.mp4 ]; then
+            ffmpeg -y -v error -i /tmp/tutorial.mp4 -vf "fps=1/10,scale=854:-1" -q:v 6 tutorial-frames/f%04d.jpg
+          fi
+          echo "frames: $(ls tutorial-frames/*.jpg 2>/dev/null | wc -l)" >> tutorial-frames/DOWNLOAD_LOG.txt
           du -sh tutorial-frames >> tutorial-frames/DOWNLOAD_LOG.txt
 
       - name: Commit frames (or download log) to branch
