@@ -5,7 +5,7 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 124.1 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 82.6 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
@@ -45,7 +45,7 @@ npm error Missing script: "build"
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_38_40_940Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_39_54_688Z-debug-0.log
 npm-build rc=1
 tsc rc=0
 generate_once.js
@@ -57,14 +57,41 @@ session_manager.js.map
 utils.js
 utils.js.map
 --- starting PO server ---
-{"server_uptime":4.006635078,"version":"2.0.2"} ping rc=0
+{"server_uptime":4.007042748,"version":"2.0.2"} ping rc=0
 --- manual generate_once test ---
 error: too many arguments. Expected 0 arguments but got 1: XWv1Ajc3tfU.
 No content binding provided, generating visitor data via Innertube...
-{"contentBinding":"CgtEQlNCWmFrSEdPYyinsbXZBjIKCgJVUxIEGgAgQUgBYq0CCqoCQ3R3QkNBVVNqZ0VCcmRwT0NZWWZpTEMtNUM0NE9FWFJKTkg3RWhxWGhuNnllLXREbDFWd1RFQmxVeG5rcEN4TkpjZWZiYzZDMmZGUWlqVkNFRFNyTGZudUQ4dFR2UHFsa0hldTZOd21rNFNEVFdSM1RmNFc2LUFRZUdUR2hvSXhCZUdnd1lMRDFsRHpmUG9RS3RxcnZKcE5EOVRtbFQ3TWU5ZUZCUW5IaUREcGtSeGwwMHRZNTFROXR5SzlxUlN6NTMweW83OFhLQVV5UlFIUEh6RHFWRzdPS0NZQ0Fablg1MHlwWUtRWE5ONEdHdDJhQUMySnhiS2Q1TnNMQ2hRX193WW5SODJ4M3UxOF90UHFITHZEN2M4ZDZVYm5wcmdwbnVmcUlVckhBUQ%3D%3D","poToken":"MpkEPwIoQiVUKp4_R5N_S1LcfJNyfjityVNCq3cdslFtyIm21wpsApuz5EiI6Uae25U8PufSMfaNz2k7J7nY5ToIN7wAOB4hK55yGm5OT3KhJScQhD9VJxL2BJ8-gxKGp5kzAiOB3NojAej_gpNIKrtNCHVeOkal1__ZuVGh5qxySE39UIxu450MOgv22wYUBXpuj6Oi5lJMC-4kGwne1h-3Xo2xDF74Pl7lh0BI3tGd9EbBcNj8_DD1TFP-CEiUKevhbeE7QMJafd0c-TZiq6-zPRwamaMKHamOORjwrf2MTCNJI-bPSlooOsmYK7jEKmZeCvcLmfgSE6vhjgZnG1HvD57bZHFju_EsJWQTVgB_YoY1FhENma7a3s_41geTt0Xe8bl21Xi0FLsX9tdNGSlU5gteeT0xndESM1vwBF0HNvok4g8lHWMMLzlRBumFjRxY5yU6T5zZ8-q0XEXnmHLUtBkwBmqbUXJljjtH1YG4cyMHQKmWjxFG8TVHDrtyFX6Hl0m0apjjF0eMYlqXy80HNMe25qy8PINQkjgAiz723DDtweBdssoBzhCwHOk1yzqxG4cqtAnOOHosdvycWC4qYvQRSJncNzCDf5N-bcWTnDiqdD_1P0mJNK5tZCi4-pd4SNIiEQfqSILABSZGXov1-bZc_GxTCeT8KraYTAX3dPUdlc9XvwYXw7jmmlkWePpl7FuOts5WEOAE","expiresAt":"2026-12-24T23:38:58.274Z"}
+{"contentBinding":"CgtJRHFUY2NZOG5tOCjysbXZBjIKCgJVUxIEGgAgKEgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NmMkc2RTZLU18xVEd6Wl9zeUFiMGUzMllqby0wbXN0THF1ck9BQzFwNmozNnRHQ1Y0SlhXRVlaZk1nRTBoVlFZTEx0N1BIUXBSNjJTUmdVNFBHd01SdVRvQmY5NGtMMjd2RlVCc1ZVNjQ3MEJHSW5mRkRjQy1hT0Jjb19lR3BjenNaRWVTa3ZiYWdSV2lXSm1YZ0tkYlVQeF80ck0tN3dJQXFYbDVkM2pqdVpqbDVxc0hqQWpyZ29CVEpGQWM4Zk1PcXFUcDk3S0xGZ2ZRRkdZTG5GcDNtVXlwRE1pLWdUeE1LVXFkR21kLWh1NlhDSU8tWjdLNndGcU5LZ0k5TFVwdzRBUEN0TE9FcUJIODRtRllVeVNDb0Y%3D","poToken":"MpIEj4rS1GZJFg-PzhWaS1yn17jW8urCqps17I7_WX2AJy8jTzUZSDBhq7A8jgISW2FkPlPpZn9oMVOVPnzrnzNEhnUxTMdIWJB9XhZGX3YMmfbLBUs2HPdu_olnMEBvybcHX9lk-SHqiFgm-MqanvwHliDCM9JafUMxt-6FTEisZ6LHJ9HfDgGuWO0ExSrAiSNZj_nZ9EunwrPJmQiHj-dnEyimn6P3hI95WksFQ-7wVkK9hONd1J9nF9Hm3lB8_v8Thq5sxrqd5ecb8erCaTVfNZs1W8rdpjJtcpDwKed8p3TyTnc-sOXYIP6FuZpxL3Wvj9OetfBjrkkT1yckILkkUBGnhFoAt7ezyPdP8wGDkrgEUtgTYl7dUaROFv9v11CtaaROsDaqCSvlo3_nSGzDa-Rpyl15zDSoT0-5D7-2f1uExomoyPt_FnizL1FafQ7KTotH-dI57rfh4bEE8lHnOx20BPEDhSlYQmpscrMKWZJv331x5wOThMceKnXsHeYJPVfN8AwY4Xy4fx4MHHGfjm1xfv6A7ATUiOZRl7NK7EfBC_fFCRDlkAINzctBzzVa0skSVObISkQF6GIpy09G6s5q-DRFDupFC07CaNnsSL3u2U_hGlCVZE5LtvQv7KhHuFl-uNgast7XLVhPDcz8BMxyhjfpPJIuLDXINurrvJJ9ULyrermeHuBJPy2uPqToy4Q=","expiresAt":"2026-12-24T23:40:12.807Z"}
 genonce rc=0
-=== yt-dlp web.gvs+bgutil:http ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.gvs+bgutil:http', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+--- manual token endpoint probes ---
+POST /token:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot POST /token</pre>
+</body>
+</html>
+ rc=0
+POST /get_pot:
+{"contentBinding":"CgtrQUgzd1I4WFV5SSj_sbXZBjIKCgJVUxIEGgAgLUgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NWZkFXVUY1Z0EzMlBJazZBU0k0V2J5WVY1Y19aNlZGOHVmSDNvN3NnSzZDNEtJb19GMUVicVJtYTc0SGFfSHA2dmxyRlowR3NvSWJZMzBabFFEZ0hqbHFCOEhOQlR5LVFwb3lZTGl1VndsTV9WdUUyVnNLRExMaWRydUhWVm0wNDIyVnFyQ0ItWW5zMzBXRE9CNHdtMWtTTWhTX3BETGpITVpzTHVoajZsNVZ4MGNGRzVabEQ2Z29CVEpGQWM4Zk1PcExJeEI1TlRMYkQ3UmZVd0RRelpKaDMybG4tVjlGSWZWX1UxX1pMNmE1YTVzNnA5WTREVUxMWmhRWWRHUU1RdkpWX3FwbC1mQWdydzdaSDdFSktjY0c%3D","poToken":"MpIEusnlVlFZdPK6jYbegmU4r7-T3OqyL52Dn1A0b-f08a9IVonJY9J7nC_QM3-kM1Wp4fM9EVhK1brJ6Y6yaXRuZ4X763xg7xaiiy9ef_t7BytA_diLTW7pIsiTjleUT4q5NoceSiyjSxDb6clXj4Iuww2dpwcyHhv7kosQ94hzdSFJjWfF4U8jDtn4cMn6ct45TxiYYWHcR3dEs4tnGkvLcEDHIwSjUBcfgEw0kzbYppgkTMOnvgE39fECHP-iOb19fwDoQ233d0KwLHF-0aurt4O3qwEy6Dfpw5go5T9SzJU4dBuPoKrRCx6FeBEd76c7zTDiz6YJ9LsRi9CNROJ3chGTqGxRRiJtH-HU_VN6lGurA__qWXTTojhBZ_95Aetqol5CN4tIYJr6Qu_zleSe1QjxI-FCrVQhH2jQYqlOzhoGHrBtPkXxE62zUuOvGM-_AUenstDIPqQgxX8tEcnqUVvIddCERmli-16xyLtM74qX9YZX3N6Anm_qtoAawuvr12ca18p1TPw_cu_DpHK1C52GW-wDNy5X9GiMZXKIdj4qcmR6b-ZP70HLmw-aUhMoAnCAvhCG25RvcgAi_0oi8_E4Nae99WkHur9jZ7FsBxDgmBj9Xp-edvaG8HjJMsRJ8C5SIFv_gxSCiNFuRM2YWhNEjcrNL3apzI5FFhmvUDcmURYq5DZDBC03GUtZj6PL5k8=","expiresAt":"2026-12-24T23:40:26.588Z"} rc=0
+POST /getToken:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot POST /getToken</pre>
+</body>
+</html>
+ rc=0
+=== yt-dlp web.gvs+bgutil:http-2.0.2 ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.gvs+bgutil:http-2.0.2', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
 [debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
@@ -103,10 +130,60 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
---- server log after web.gvs+bgutil:http ---
-Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
-=== yt-dlp web.player+bgutil:http ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.player+bgutil:http', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+--- server log after web.gvs+bgutil:http-2.0.2 ---
+Using challenge from the homepage (patched)
+Using challenge from the webpage
+Generated IntegrityToken: {"integrityToken":"Y4jTPExdBVo5vON26XElmdE5tq2FXfKfbJ8yiw9ulRnWKfVqIVtbOthHCROhSHMga+Q4LRqVPzIOKjG2YlAx5rspqiI=","estimatedTtlSecs":43200,"mintRefreshThreshold":100}
+Generating POT for CgtrQUgzd1I4WFV5SSj_sbXZBjIKCgJVUxIEGgAgLUgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NWZkFXVUY1Z0EzMlBJazZBU0k0V2J5WVY1Y19aNlZGOHVmSDNvN3NnSzZDNEtJb19GMUVicVJtYTc0SGFfSHA2dmxyRlowR3NvSWJZMzBabFFEZ0hqbHFCOEhOQlR5LVFwb3lZTGl1VndsTV9WdUUyVnNLRExMaWRydUhWVm0wNDIyVnFyQ0ItWW5zMzBXRE9CNHdtMWtTTWhTX3BETGpITVpzTHVoajZsNVZ4MGNGRzVabEQ2Z29CVEpGQWM4Zk1PcExJeEI1TlRMYkQ3UmZVd0RRelpKaDMybG4tVjlGSWZWX1UxX1pMNmE1YTVzNnA5WTREVUxMWmhRWWRHUU1RdkpWX3FwbC1mQWdydzdaSDdFSktjY0c%3D
+poToken: MpIEusnlVlFZdPK6jYbegmU4r7-T3OqyL52Dn1A0b-f08a9IVonJY9J7nC_QM3-kM1Wp4fM9EVhK1brJ6Y6yaXRuZ4X763xg7xaiiy9ef_t7BytA_diLTW7pIsiTjleUT4q5NoceSiyjSxDb6clXj4Iuww2dpwcyHhv7kosQ94hzdSFJjWfF4U8jDtn4cMn6ct45TxiYYWHcR3dEs4tnGkvLcEDHIwSjUBcfgEw0kzbYppgkTMOnvgE39fECHP-iOb19fwDoQ233d0KwLHF-0aurt4O3qwEy6Dfpw5go5T9SzJU4dBuPoKrRCx6FeBEd76c7zTDiz6YJ9LsRi9CNROJ3chGTqGxRRiJtH-HU_VN6lGurA__qWXTTojhBZ_95Aetqol5CN4tIYJr6Qu_zleSe1QjxI-FCrVQhH2jQYqlOzhoGHrBtPkXxE62zUuOvGM-_AUenstDIPqQgxX8tEcnqUVvIddCERmli-16xyLtM74qX9YZX3N6Anm_qtoAawuvr12ca18p1TPw_cu_DpHK1C52GW-wDNy5X9GiMZXKIdj4qcmR6b-ZP70HLmw-aUhMoAnCAvhCG25RvcgAi_0oi8_E4Nae99WkHur9jZ7FsBxDgmBj9Xp-edvaG8HjJMsRJ8C5SIFv_gxSCiNFuRM2YWhNEjcrNL3apzI5FFhmvUDcmURYq5DZDBC03GUtZj6PL5k8=
+=== yt-dlp web.player+bgutil:http-2.0.2 ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.player+bgutil:http-2.0.2', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
+[debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
+[debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] exe versions: none
+[debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
+[debug] JS runtimes: node-24.24.0
+[debug] Proxy map: {}
+[debug] Request Handlers: urllib, requests
+[debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
+[debug] Loaded 1748 extractors
+[debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
+[debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
+[debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
+[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
+[debug] [youtube] [pot] PO Token Cache Providers: memory
+[debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
+[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
+[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
+[youtube] XWv1Ajc3tfU: Downloading webpage
+[youtube] XWv1Ajc3tfU: Downloading tv samsung client config
+[debug] [youtube] tv_samsung: Forcing "tcl" variant for player 4c4e7363
+        original url = /s/player/4c4e7363/player_es6_tcl.vflset/en_US/base.js
+[youtube] XWv1Ajc3tfU: Downloading player 4c4e7363-tcl
+[youtube] XWv1Ajc3tfU: Downloading tv samsung player API JSON
+[debug] [youtube] XWv1Ajc3tfU: tv_samsung player response playability status: LOGIN_REQUIRED
+[youtube] XWv1Ajc3tfU: Downloading visionos player API JSON
+[debug] [youtube] XWv1Ajc3tfU: visionos player response playability status: LOGIN_REQUIRED
+WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
+ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
+    ie_result = self._real_extract(url)
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/youtube/_video.py", line 4244, in _real_extract
+    self.raise_no_formats(reason, expected=True)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 1274, in raise_no_formats
+    raise ExtractorError(msg, expected=expected, video_id=video_id)
+
+exit=1
+--- server log after web.player+bgutil:http-2.0.2 ---
+Using challenge from the homepage (patched)
+Using challenge from the webpage
+Generated IntegrityToken: {"integrityToken":"Y4jTPExdBVo5vON26XElmdE5tq2FXfKfbJ8yiw9ulRnWKfVqIVtbOthHCROhSHMga+Q4LRqVPzIOKjG2YlAx5rspqiI=","estimatedTtlSecs":43200,"mintRefreshThreshold":100}
+Generating POT for CgtrQUgzd1I4WFV5SSj_sbXZBjIKCgJVUxIEGgAgLUgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NWZkFXVUY1Z0EzMlBJazZBU0k0V2J5WVY1Y19aNlZGOHVmSDNvN3NnSzZDNEtJb19GMUVicVJtYTc0SGFfSHA2dmxyRlowR3NvSWJZMzBabFFEZ0hqbHFCOEhOQlR5LVFwb3lZTGl1VndsTV9WdUUyVnNLRExMaWRydUhWVm0wNDIyVnFyQ0ItWW5zMzBXRE9CNHdtMWtTTWhTX3BETGpITVpzTHVoajZsNVZ4MGNGRzVabEQ2Z29CVEpGQWM4Zk1PcExJeEI1TlRMYkQ3UmZVd0RRelpKaDMybG4tVjlGSWZWX1UxX1pMNmE1YTVzNnA5WTREVUxMWmhRWWRHUU1RdkpWX3FwbC1mQWdydzdaSDdFSktjY0c%3D
+poToken: MpIEusnlVlFZdPK6jYbegmU4r7-T3OqyL52Dn1A0b-f08a9IVonJY9J7nC_QM3-kM1Wp4fM9EVhK1brJ6Y6yaXRuZ4X763xg7xaiiy9ef_t7BytA_diLTW7pIsiTjleUT4q5NoceSiyjSxDb6clXj4Iuww2dpwcyHhv7kosQ94hzdSFJjWfF4U8jDtn4cMn6ct45TxiYYWHcR3dEs4tnGkvLcEDHIwSjUBcfgEw0kzbYppgkTMOnvgE39fECHP-iOb19fwDoQ233d0KwLHF-0aurt4O3qwEy6Dfpw5go5T9SzJU4dBuPoKrRCx6FeBEd76c7zTDiz6YJ9LsRi9CNROJ3chGTqGxRRiJtH-HU_VN6lGurA__qWXTTojhBZ_95Aetqol5CN4tIYJr6Qu_zleSe1QjxI-FCrVQhH2jQYqlOzhoGHrBtPkXxE62zUuOvGM-_AUenstDIPqQgxX8tEcnqUVvIddCERmli-16xyLtM74qX9YZX3N6Anm_qtoAawuvr12ca18p1TPw_cu_DpHK1C52GW-wDNy5X9GiMZXKIdj4qcmR6b-ZP70HLmw-aUhMoAnCAvhCG25RvcgAi_0oi8_E4Nae99WkHur9jZ7FsBxDgmBj9Xp-edvaG8HjJMsRJ8C5SIFv_gxSCiNFuRM2YWhNEjcrNL3apzI5FFhmvUDcmURYq5DZDBC03GUtZj6PL5k8=
+=== yt-dlp script-node-ver ===
+[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.gvs+bgutil:script-node-2.0.2', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
 [debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
 [debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
@@ -145,51 +222,19 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps 
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
---- server log after web.player+bgutil:http ---
-Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
-=== yt-dlp script-node ===
-[debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=web', '--extractor-args', 'youtube:po_token=web.gvs+bgutil:script-node', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
-[debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
-[debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
-[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1024-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
-[debug] exe versions: none
-[debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
-[debug] JS runtimes: node-24.24.0
-[debug] Proxy map: {}
-[debug] Request Handlers: urllib, requests
-[debug] Plugin directories: /home/runner/.local/lib/python3.14/site-packages/yt_dlp_plugins
-[debug] Loaded 1748 extractors
-[debug] [youtube] [pot:bgutil:script-node] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-deno] No server_home or script_path passed, defaulting to /home/runner/bgutil-ytdlp-pot-provider/server
-[debug] [youtube] [pot:bgutil:script-deno] Deno executable not found. Please ensure Deno is installed and available in PATH or passed to yt-dlp with --js-runtimes.
-[debug] [youtube] [pot] PO Token Providers: bgutil:http-2.0.2 (external), bgutil:script-node-2.0.2 (external), bgutil:script-deno-2.0.2 (external, unavailable)
-[debug] [youtube] [pot] PO Token Cache Providers: memory
-[debug] [youtube] [pot] PO Token Cache Spec Providers: webpo
-[debug] [youtube] [jsc] JS Challenge Providers: bun (unavailable), deno (unavailable), node, quickjs (unavailable)
-[youtube] Extracting URL: https://www.youtube.com/watch?v=XWv1Ajc3tfU
-[youtube] XWv1Ajc3tfU: Downloading webpage
-[youtube] XWv1Ajc3tfU: Downloading tv samsung client config
-[debug] [youtube] tv_samsung: Forcing "tcl" variant for player e03ac44d
-        original url = /s/player/e03ac44d/player_es6_tcl.vflset/en_US/base.js
-[youtube] XWv1Ajc3tfU: Downloading player e03ac44d-tcl
-[youtube] XWv1Ajc3tfU: Downloading tv samsung player API JSON
-[debug] [youtube] XWv1Ajc3tfU: tv_samsung player response playability status: LOGIN_REQUIRED
-[youtube] XWv1Ajc3tfU: Downloading visionos player API JSON
-[debug] [youtube] XWv1Ajc3tfU: visionos player response playability status: LOGIN_REQUIRED
-WARNING: [youtube] No title found in player responses; falling back to title from initial data. Other metadata may also be missing
-ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
-  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
-    ie_result = self._real_extract(url)
-  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/youtube/_video.py", line 4244, in _real_extract
-    self.raise_no_formats(reason, expected=True)
-    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 1274, in raise_no_formats
-    raise ExtractorError(msg, expected=expected, video_id=video_id)
-
-exit=1
---- server log after script-node ---
-Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
+--- server log after script-node-ver ---
+Using challenge from the homepage (patched)
+Using challenge from the webpage
+Generated IntegrityToken: {"integrityToken":"Y4jTPExdBVo5vON26XElmdE5tq2FXfKfbJ8yiw9ulRnWKfVqIVtbOthHCROhSHMga+Q4LRqVPzIOKjG2YlAx5rspqiI=","estimatedTtlSecs":43200,"mintRefreshThreshold":100}
+Generating POT for CgtrQUgzd1I4WFV5SSj_sbXZBjIKCgJVUxIEGgAgLUgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NWZkFXVUY1Z0EzMlBJazZBU0k0V2J5WVY1Y19aNlZGOHVmSDNvN3NnSzZDNEtJb19GMUVicVJtYTc0SGFfSHA2dmxyRlowR3NvSWJZMzBabFFEZ0hqbHFCOEhOQlR5LVFwb3lZTGl1VndsTV9WdUUyVnNLRExMaWRydUhWVm0wNDIyVnFyQ0ItWW5zMzBXRE9CNHdtMWtTTWhTX3BETGpITVpzTHVoajZsNVZ4MGNGRzVabEQ2Z29CVEpGQWM4Zk1PcExJeEI1TlRMYkQ3UmZVd0RRelpKaDMybG4tVjlGSWZWX1UxX1pMNmE1YTVzNnA5WTREVUxMWmhRWWRHUU1RdkpWX3FwbC1mQWdydzdaSDdFSktjY0c%3D
+poToken: MpIEusnlVlFZdPK6jYbegmU4r7-T3OqyL52Dn1A0b-f08a9IVonJY9J7nC_QM3-kM1Wp4fM9EVhK1brJ6Y6yaXRuZ4X763xg7xaiiy9ef_t7BytA_diLTW7pIsiTjleUT4q5NoceSiyjSxDb6clXj4Iuww2dpwcyHhv7kosQ94hzdSFJjWfF4U8jDtn4cMn6ct45TxiYYWHcR3dEs4tnGkvLcEDHIwSjUBcfgEw0kzbYppgkTMOnvgE39fECHP-iOb19fwDoQ233d0KwLHF-0aurt4O3qwEy6Dfpw5go5T9SzJU4dBuPoKrRCx6FeBEd76c7zTDiz6YJ9LsRi9CNROJ3chGTqGxRRiJtH-HU_VN6lGurA__qWXTTojhBZ_95Aetqol5CN4tIYJr6Qu_zleSe1QjxI-FCrVQhH2jQYqlOzhoGHrBtPkXxE62zUuOvGM-_AUenstDIPqQgxX8tEcnqUVvIddCERmli-16xyLtM74qX9YZX3N6Anm_qtoAawuvr12ca18p1TPw_cu_DpHK1C52GW-wDNy5X9GiMZXKIdj4qcmR6b-ZP70HLmw-aUhMoAnCAvhCG25RvcgAi_0oi8_E4Nae99WkHur9jZ7FsBxDgmBj9Xp-edvaG8HjJMsRJ8C5SIFv_gxSCiNFuRM2YWhNEjcrNL3apzI5FFhmvUDcmURYq5DZDBC03GUtZj6PL5k8=
 --- potserver tail ---
 Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
+No content binding provided, generating visitor data via Innertube...
+Using challenge from the homepage (patched)
+Using challenge from the webpage
+Generated IntegrityToken: {"integrityToken":"Y4jTPExdBVo5vON26XElmdE5tq2FXfKfbJ8yiw9ulRnWKfVqIVtbOthHCROhSHMga+Q4LRqVPzIOKjG2YlAx5rspqiI=","estimatedTtlSecs":43200,"mintRefreshThreshold":100}
+Generating POT for CgtrQUgzd1I4WFV5SSj_sbXZBjIKCgJVUxIEGgAgLUgBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NWZkFXVUY1Z0EzMlBJazZBU0k0V2J5WVY1Y19aNlZGOHVmSDNvN3NnSzZDNEtJb19GMUVicVJtYTc0SGFfSHA2dmxyRlowR3NvSWJZMzBabFFEZ0hqbHFCOEhOQlR5LVFwb3lZTGl1VndsTV9WdUUyVnNLRExMaWRydUhWVm0wNDIyVnFyQ0ItWW5zMzBXRE9CNHdtMWtTTWhTX3BETGpITVpzTHVoajZsNVZ4MGNGRzVabEQ2Z29CVEpGQWM4Zk1PcExJeEI1TlRMYkQ3UmZVd0RRelpKaDMybG4tVjlGSWZWX1UxX1pMNmE1YTVzNnA5WTREVUxMWmhRWWRHUU1RdkpWX3FwbC1mQWdydzdaSDdFSktjY0c%3D
+poToken: MpIEusnlVlFZdPK6jYbegmU4r7-T3OqyL52Dn1A0b-f08a9IVonJY9J7nC_QM3-kM1Wp4fM9EVhK1brJ6Y6yaXRuZ4X763xg7xaiiy9ef_t7BytA_diLTW7pIsiTjleUT4q5NoceSiyjSxDb6clXj4Iuww2dpwcyHhv7kosQ94hzdSFJjWfF4U8jDtn4cMn6ct45TxiYYWHcR3dEs4tnGkvLcEDHIwSjUBcfgEw0kzbYppgkTMOnvgE39fECHP-iOb19fwDoQ233d0KwLHF-0aurt4O3qwEy6Dfpw5go5T9SzJU4dBuPoKrRCx6FeBEd76c7zTDiz6YJ9LsRi9CNROJ3chGTqGxRRiJtH-HU_VN6lGurA__qWXTTojhBZ_95Aetqol5CN4tIYJr6Qu_zleSe1QjxI-FCrVQhH2jQYqlOzhoGHrBtPkXxE62zUuOvGM-_AUenstDIPqQgxX8tEcnqUVvIddCERmli-16xyLtM74qX9YZX3N6Anm_qtoAawuvr12ca18p1TPw_cu_DpHK1C52GW-wDNy5X9GiMZXKIdj4qcmR6b-ZP70HLmw-aUhMoAnCAvhCG25RvcgAi_0oi8_E4Nae99WkHur9jZ7FsBxDgmBj9Xp-edvaG8HjJMsRJ8C5SIFv_gxSCiNFuRM2YWhNEjcrNL3apzI5FFhmvUDcmURYq5DZDBC03GUtZj6PL5k8=
 success=0
 ls: cannot access '/tmp/tutorial.mp4': No such file or directory
