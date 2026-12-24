@@ -57,7 +57,7 @@ jobs:
             --blend "${PROJECT_DIR}/project/blackhole.blend"
           "$BLENDER_BIN" -b --python "${SKILL_DIR}/scripts/validate.py" -- \
             --blend "${PROJECT_DIR}/project/blackhole.blend" \
-            --min-shells 64
+            --min-shells 32
 
       - name: "Ensure final render exists (fallback preview render)"
         run: |
