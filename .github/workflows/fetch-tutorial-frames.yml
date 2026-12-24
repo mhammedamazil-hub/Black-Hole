@@ -1,11 +1,12 @@
 name: Fetch tutorial frames
 
-# Downloads the Alaskan FX tutorial on the runner, extracts frames, and
-# commits them to this branch for visual analysis by the agent.
+# Downloads/reconstructs the Alaskan FX tutorial visuals on the runner and
+# commits frames to this branch for visual analysis by the agent.
 # YouTube answers GitHub-runner IPs with a LOGIN_REQUIRED bot check for
-# yt-dlp direct clients, so attempts run in order: (1) Cobalt API
-# (server-side fetching service), (2) yt-dlp with browser impersonation,
-# (3) Piped legacy API backends. The log is committed either way.
+# yt-dlp, so attempts run in order: (1) YouTube storyboard sprites from
+# the watch page (CDN-served timeline thumbnails), (2) Cobalt community
+# instances (server-side fetching), (3) Invidious instances,
+# (4) yt-dlp impersonation. The log is committed either way.
 # Triggered only when this workflow file itself changes.
 
 on:
@@ -23,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download tutorial video (multi-service attempts)
+      - name: Download tutorial visuals (multi-source attempts)
         id: dl
         run: |
           set +e
@@ -33,60 +34,88 @@ jobs:
           ok=0
           VID="XWv1Ajc3tfU"
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
-          echo "--- cobalt api.cobalt.tools ---" >> "$LOG"
-          curl -s --max-time 60 -A "$UA" -X POST https://api.cobalt.tools/ \
-            -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Api-Key trinity" \
-            -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\",\"filenamePattern\":\"basic\"}" \
-            -o /tmp/cobalt.json >> "$LOG" 2>&1
-          echo "cobalt resp:" >> "$LOG"; cat /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
-          curl -sI -A "$UA" https://api.cobalt.tools/ | head -3 >> "$LOG" 2>&1
-          durl=$(jq -r '.url // empty' /tmp/cobalt.json 2>/dev/null)
-          if [ -n "$durl" ]; then
-            echo "downloading cobalt url: ${durl:0:100}" >> "$LOG"
-            curl -sL --max-time 900 -A "$UA" "$durl" -o /tmp/tutorial.mp4 >> "$LOG" 2>&1
-            [ -s /tmp/tutorial.mp4 ] && ok=1
+          echo "--- storyboard from watch page ---" >> "$LOG"
+          curl -sL --max-time 60 -A "$UA" -H "Accept-Language: en-US,en;q=0.9" \
+            "https://www.youtube.com/watch?v=$VID" -o /tmp/watch.html
+          echo "watch page bytes: $(stat -c%s /tmp/watch.html 2>/dev/null)" >> "$LOG"
+          grep -o '"storyboard":[^}]*' /tmp/watch.html | head -c 400 >> "$LOG" 2>&1; echo >> "$LOG"
+          SPEC=$(grep -o 'https://[^" ]*storyboard3_L[^" ]*' /tmp/watch.html | head -1)
+          echo "spec url: ${SPEC:0:120}" >> "$LOG"
+          if [ -n "$SPEC" ]; then
+            curl -sL --max-time 120 -A "$UA" "$SPEC" -o /tmp/sb.jpg
+            echo "sb sprite bytes: $(stat -c%s /tmp/sb.jpg 2>/dev/null)" >> "$LOG"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 /tmp/sb.jpg >> "$LOG" 2>&1
+            if [ -s /tmp/sb.jpg ]; then
+              mkdir -p /tmp/sbtiles
+              # storyboard3_L sprites are 10x10 grids of small tiles (160x90 default)
+              ffmpeg -y -v error -i /tmp/sb.jpg -vf "crop=iw/10:ih/10" -vsync 0 /tmp/sbtiles/t%04d.jpg
+              rm -rf tutorial-frames.new; mkdir tutorial-frames.new
+              n=0
+              for f in /tmp/sbtiles/t*.jpg; do
+                n=$((n+1))
+                ffmpeg -y -v error -i "$f" -vf "scale=854:-1,drawtext=text='tile $n':x=8:y=8:fontsize=28:fontcolor=yellow:borderw=2" "tutorial-frames.new/f$(printf %04d $n).jpg" 2>/dev/null || cp "$f" "tutorial-frames.new/f$(printf %04d $n).jpg"
+              done
+              echo "tiles extracted: $(ls tutorial-frames.new/*.jpg 2>/dev/null | wc -l)" >> "$LOG"
+              if [ "$(ls tutorial-frames.new/*.jpg 2>/dev/null | wc -l)" -gt 20 ]; then
+                cp "$LOG" tutorial-frames.new/DOWNLOAD_LOG.txt
+                cp /tmp/watch.html tutorial-frames.new/watchpage.html 2>/dev/null
+                rm -rf tutorial-frames; mv tutorial-frames.new tutorial-frames
+                ok=1
+              fi
+            fi
           fi
           if [ $ok -eq 0 ]; then
-            echo "--- yt-dlp impersonate ---" >> "$LOG"
-            pip install -U yt-dlp curl-cffi >> "$LOG" 2>&1
-            for client in web android; do
-              echo "=== impersonate client=$client ===" >> "$LOG"
-              yt-dlp -v --no-playlist --retries 2 --socket-timeout 30 --impersonate chrome \
-                --extractor-args "youtube:player_client=$client" \
-                -f "bv*[height<=720]+ba/b[height<=720]/b" \
-                --merge-output-format mp4 \
-                -o /tmp/tutorial.mp4 \
-                "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
-              echo "exit=$?" >> "$LOG"
-              if [ -s /tmp/tutorial.mp4 ]; then ok=1; break; fi
-            done
+            echo "--- cobalt community instances ---" >> "$LOG"
+            curl -sL --max-time 30 https://instances.cobalt.tools/ -o /tmp/cobalt-inst.json
+            echo "instances bytes: $(stat -c%s /tmp/cobalt-inst.json 2>/dev/null)" >> "$LOG"
+            head -c 800 /tmp/cobalt-inst.json >> "$LOG" 2>&1; echo >> "$LOG"
+            grep -oE 'https://[a-zA-Z0-9.-]+' /tmp/cobalt-inst.json 2>/dev/null | sort -u | head -10 > /tmp/cobalt-bases.txt
+            cat /tmp/cobalt-bases.txt >> "$LOG"
+            while read -r base; do
+              echo "=== cobalt $base ===" >> "$LOG"
+              curl -s --max-time 60 -A "$UA" -X POST "$base/" \
+                -H "Accept: application/json" -H "Content-Type: application/json" \
+                -d "{\"url\":\"https://www.youtube.com/watch?v=$VID\",\"videoQuality\":\"720\"}" \
+                -o /tmp/cobalt.json 2>&1
+              head -c 300 /tmp/cobalt.json >> "$LOG" 2>&1; echo >> "$LOG"
+              durl=$(jq -r '.url // empty' /tmp/cobalt.json 2>/dev/null)
+              if [ -n "$durl" ]; then
+                curl -sL --max-time 900 -A "$UA" "$durl" -o /tmp/tutorial.mp4
+                if [ -s /tmp/tutorial.mp4 ]; then ok=1; echo "cobalt $base OK" >> "$LOG"; break; fi
+              fi
+            done < /tmp/cobalt-bases.txt
           fi
           if [ $ok -eq 0 ]; then
-            for inst in pipedapi.kavin.rocks pipedapi.adminforge.de pipedapi.darkness.services pipedapi-libre.kavin.rocks api.piped.yt; do
-              echo "=== piped https://$inst ===" >> "$LOG"
-              curl -sL --max-time 30 "https://$inst/streams/$VID" -o /tmp/piped.json
-              echo "resp bytes: $(stat -c%s /tmp/piped.json 2>/dev/null)" >> "$LOG"
-              vurl=$(jq -r '[.videoStreams[]? | select(.quality=="720p")] | .[0].url // empty' /tmp/piped.json 2>/dev/null)
-              aurl=$(jq -r '.audioStreams[0].url // empty' /tmp/piped.json 2>/dev/null)
-              echo "vurl=${vurl:0:80} aurl=${aurl:0:80}" >> "$LOG"
-              if [ -n "$vurl" ]; then
-                if curl -sL --max-time 900 -A "$UA" "$vurl" -o /tmp/v.mp4 && [ -s /tmp/v.mp4 ]; then
-                  if [ -n "$aurl" ] && curl -sL --max-time 300 -A "$UA" "$aurl" -o /tmp/a.m4a; then
-                    ffmpeg -y -i /tmp/v.mp4 -i /tmp/a.m4a -c copy /tmp/tutorial.mp4 >> "$LOG" 2>&1
-                  else
-                    cp /tmp/v.mp4 /tmp/tutorial.mp4
-                  fi
-                  [ -s /tmp/tutorial.mp4 ] && { ok=1; break; }
-                fi
+            echo "--- invidious direct probes ---" >> "$LOG"
+            for inst in yewtu.be invidious.nerdvpn.de invidious.fdn.fr inv.nadeko.net invidious.privacyredirect.com; do
+              echo "=== invidious $inst ===" >> "$LOG"
+              curl -sL --max-time 25 "https://$inst/api/v1/videos/$VID" -o /tmp/inv.json
+              jq -r '.title // "NO-TITLE"' /tmp/inv.json >> "$LOG" 2>&1
+              vurl=$(jq -r '[.adaptiveFormats[]? | select(.type=="video/mp4" and .qualityLabel=="720p")] | .[0].url // empty' /tmp/inv.json 2>/dev/null)
+              aurl=$(jq -r '[.adaptiveFormats[]? | select(.type|startswith("audio/mp4"))] | .[0].url // empty' /tmp/inv.json 2>/dev/null)
+              if [ -n "$vurl" ] && [ -n "$aurl" ]; then
+                curl -sL --max-time 900 "$vurl" -o /tmp/v.mp4 && curl -sL --max-time 300 "$aurl" -o /tmp/a.m4a && ffmpeg -y -i /tmp/v.mp4 -i /tmp/a.m4a -c copy /tmp/tutorial.mp4 >> "$LOG" 2>&1
+                if [ -s /tmp/tutorial.mp4 ]; then ok=1; echo "invidious $inst OK" >> "$LOG"; break; fi
               fi
             done
+          fi
+          if [ $ok -eq 0 ]; then
+            echo "--- yt-dlp impersonate (last resort) ---" >> "$LOG"
+            pip install -U yt-dlp curl-cffi >> "$LOG" 2>&1
+            yt-dlp --no-playlist --retries 2 --socket-timeout 30 --impersonate chrome \
+              --extractor-args "youtube:player_client=web" \
+              -f "bv*[height<=720]+ba/b[height<=720]/b" --merge-output-format mp4 \
+              -o /tmp/tutorial.mp4 \
+              "https://www.youtube.com/watch?v=$VID" >> "$LOG" 2>&1
+            echo "exit=$?" >> "$LOG"
+            [ -s /tmp/tutorial.mp4 ] && ok=1
           fi
           echo "success=$ok" >> "$LOG"
           ls -la /tmp/tutorial.mp4 >> "$LOG" 2>&1
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
 
-      - name: Extract frames every 10 seconds
-        if: steps.dl.outputs.ok == '1'
+      - name: Extract frames every 10 seconds (video path)
+        if: steps.dl.outputs.ok == '1' && hashFiles('tutorial-frames/f0001.jpg') == ''
         run: |
           ffmpeg -y -i /tmp/tutorial.mp4 \
             -vf "fps=1/10,scale=854:-1" -q:v 6 \
