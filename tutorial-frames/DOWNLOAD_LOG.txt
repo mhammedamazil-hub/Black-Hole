@@ -5,7 +5,7 @@ Collecting yt-dlp
 Collecting bgutil-ytdlp-pot-provider
   Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl.metadata (10 kB)
 Downloading yt_dlp-2026.12.12-py3-none-any.whl (3.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 145.4 MB/s eta 0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 120.3 MB/s eta 0:00:00
 Downloading bgutil_ytdlp_pot_provider-2.0.2-py3-none-any.whl (12 kB)
 Installing collected packages: yt-dlp, bgutil-ytdlp-pot-provider
 
@@ -45,7 +45,7 @@ npm error Missing script: "build"
 npm error
 npm error To see a list of scripts, run:
 npm error   npm run
-npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_33_45_222Z-debug-0.log
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-24T17_34_46_291Z-debug-0.log
 npm-build rc=1
 tsc rc=0
 generate_once.js
@@ -56,6 +56,13 @@ session_manager.js
 session_manager.js.map
 utils.js
 utils.js.map
+--- starting PO server ---
+{"server_uptime":4.005510827,"version":"2.0.2"} ping rc=0
+--- manual generate_once test ---
+error: too many arguments. Expected 0 arguments but got 1: XWv1Ajc3tfU.
+No content binding provided, generating visitor data via Innertube...
+{"contentBinding":"CgtyUk5feVJNSmNCayi8r7XZBjIKCgJVUxIEGgAgXkgBYq0CCqoCQ3R3QkNBVVNqZ0VCcmRwT0NmRDFKeTliY1ZFdEtrcDBhSUNORUlESWo4dHFVeWpaQ2REZEtPeVUxdEcyR0ZqUXBvMVRBd1IxRURzTTdCRTZqejhseFNSLVdwMk4zNlBNZXdHYVFld3ZSNGxzSGVROHRtSTZENUVTVU04MU5iTnZXWWpma19pN21SYlFQbmU0R25wd2RrbFFOQnZjNjk0MjF3Nzk1YUMxN3FzQm5wWlM5ZXFsUHBGNFM4UmQ2QUN6bjNVb0F1UmdLQVV5UlFIUEh6RHFTVE9SUVpKLUloWTRXbk9YRnJsVlYyX0JHb3p3NGNUX3BadlhCNGo2YUh6Z1VhYnFGWlZhMjBzSEdyVjcydElxRDlYeXVybDZCNl94ZUx6TzM1U2lCQQ%3D%3D","poToken":"MpgEFMB_M8kH0koUhFi50fRu6F8DKCjmrbJ8xBkCPmbpZROic9bgbfqJY-pFgSzkH-ojkueAOfgC9GH-X9_cvlcjHu-keLOdUcIVbYoRgOgp-maYAxLWIwG4jglQ-u6ZziHWQvzsJkg7gk5VARAraHdkgbzNIX3yc9InTnApYKRw8UdMPka8YVDlLTkSURGr3oEeGl8LgpYzSovByZn4nvhSSA7ZAHzEis1AWGt8TIUVqHCOuA6WWe2qHdCCKGXmN7AbFvJCTYQoZrzwm43l4eGjjTV8yLydX-kCttBFjRvZw1frFsp8t6bHKWQvf3fuHbCSLA4CTUMvqkxS4PSIxxhrZBTHaenNv7KBctk1pl3lmQAeJRVOM2Ck_jJ0fY5YXwIP0J7FSySAk_Aion4GlNSAqq6v0YAsSU4Ln-XnSXgYDHkjRVR-3vjyO8535VlwlRqZPmeQjavI8UtvSyn0znQ2Uouq2eGrCG9YbKIsVN4x3FNBRFPCdtReFlNDm4Lz4bH-i7cYodEa7Kke_Hkg8AN0sPQ5ayB1K49d0T0JfxD84iIRBJWH9cbe-weuZ1L7yxi9XALw1jhWlzALXLy7q9XKEfuC0bw5fkI-siPGd_mjYpL4fgSMWITEid_w9DVoGuIxY-0kNJyxP_JkT-zyErM3c_8PdHsZzq_FL6UiWCOQy_SaVuKQbgMjZJLjqYJZaKE6iP1RNiAVNhA=","expiresAt":"2026-12-24T23:35:03.218Z"}
+genonce rc=0
 === yt-dlp player_client=web (PO) ===
 [debug] Command-line config: ['-v', '--no-playlist', '--retries', '2', '--socket-timeout', '30', '--extractor-args', 'youtube:player_client=web', '-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4', '-o', '/tmp/tutorial.mp4', 'https://www.youtube.com/watch?v=XWv1Ajc3tfU']
 [debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
@@ -128,5 +135,7 @@ ERROR: [youtube] XWv1Ajc3tfU: Sign in to confirm you’re not a bot. Use --cooki
     raise ExtractorError(msg, expected=expected, video_id=video_id)
 
 exit=1
+--- potserver tail ---
+Started POT server (v2.0.2) on address [::1]:4416, 127.0.0.1:4416
 success=0
 ls: cannot access '/tmp/tutorial.mp4': No such file or directory
