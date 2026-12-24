@@ -99,5 +99,7 @@ Full reverse-engineering, with every tutorial constant marked
   the allowed host list); analysis used the full caption
   transcript via the installed `watch` skill's evidence path.
   Details: `references/video-analysis.md` → “Sandbox verification log”.
-- GitHub Actions results are linked from the repository's
-  Actions tab / Release; nothing here claims a run that did not happen.
+- GitHub Actions: [`test-blender` run 51603601957](https://github.com/mhammedamazil-hub/Black-Hole/actions/runs/51603601957)
+  **passed both jobs** — official Blender 4.2 binary build +
+  validate + render, and the pip-`bpy` pytest suite. Nothing here
+  claims a run that did not happen.
