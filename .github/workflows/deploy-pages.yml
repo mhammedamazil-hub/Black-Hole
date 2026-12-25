@@ -1,12 +1,13 @@
 name: deploy-studio-pages
 
-# Publishes the single-file Gargantua Studio (index.html) and the /realone
-# player to GitHub Pages whenever a PR is merged to main (a merge is a push to main).
+# Publishes the single-file Gargantua Studio (index.html), the standalone local
+# renderer, and the /realone player to GitHub Pages whenever a PR is merged to main.
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'renderer/**'
       - 'realone/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
@@ -38,6 +39,23 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
+      - name: Test the local renderer
+        run: |
+          node renderer/core.test.cjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+          text = Path('renderer/index.html').read_text()
+          scripts = [s for s in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', text, re.S) if s.strip()]
+          with tempfile.TemporaryDirectory() as directory:
+              for index, script in enumerate(scripts):
+                  path = Path(directory) / f'inline-{index}.js'
+                  path.write_text(script)
+                  subprocess.run(['node', '--check', str(path)], check=True)
+          PY
+
       - name: Build the /realone player
         working-directory: realone
         run: |
@@ -46,8 +64,11 @@ jobs:
 
       - name: Stage the studio and /realone sites
         run: |
-          mkdir -p _site/realone
+          mkdir -p _site/realone _site/renderer
           cp index.html _site/index.html
+          cp renderer/index.html _site/renderer/index.html
+          cp renderer/core.js _site/renderer/core.js
+          cp renderer/README.md _site/renderer/README.md
           cp -r realone/dist/. _site/realone/
 
       - uses: actions/upload-pages-artifact@v3
