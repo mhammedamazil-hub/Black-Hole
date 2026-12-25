@@ -13,6 +13,10 @@ from typing import Any
 
 FPS = 24
 DURATION = 5.0
+SOURCE_DURATION = 5.0
+MIN_DURATION = 1.0
+MAX_DURATION = 60.0
+MAX_FPS = 240
 SENSOR_WIDTH = 36.0
 DEFAULT_FRAME_WIDTH = 12.55
 DEFAULT_END_FRAME_WIDTH = 12.2
@@ -61,16 +65,17 @@ def camera_to_zip(camera: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def default_project() -> dict[str, Any]:
-    # animate.py's original camera push-in is 12.55 -> 12.2 over 120 frames.
+def default_project(duration: float = DURATION, fps: int = FPS) -> dict[str, Any]:
+    # animate.py's original camera push-in is 12.55 -> 12.2; custom timing
+    # stretches that move over the requested clip while preserving its shape.
     return {
         "format": FORMAT,
-        "fps": FPS,
-        "duration": DURATION,
+        "fps": fps,
+        "duration": duration,
         "sensor_width": SENSOR_WIDTH,
         "keyframes": [
             {"t": 0.0, "camera": camera_from_zip(DEFAULT_FRAME_WIDTH, DEFAULT_FOCAL_MM)},
-            {"t": DURATION, "camera": camera_from_zip(DEFAULT_END_FRAME_WIDTH, DEFAULT_FOCAL_MM)},
+            {"t": duration, "camera": camera_from_zip(DEFAULT_END_FRAME_WIDTH, DEFAULT_FOCAL_MM)},
         ],
         "segments": [{"index": 0, "bezier": [0.0, 0.0, 1.0, 1.0]}],
     }
@@ -90,10 +95,12 @@ def _finite_number(value: Any) -> bool:
 def validate_project(project: dict[str, Any]) -> bool:
     if not isinstance(project, dict) or project.get("format") != FORMAT:
         raise ValueError("Unsupported camera project format")
-    if not isinstance(project.get("fps"), int) or isinstance(project.get("fps"), bool) or project["fps"] <= 0:
-        raise ValueError("FPS must be a positive integer")
-    if not _finite_number(project.get("duration")) or project["duration"] <= 0:
-        raise ValueError("Duration must be positive")
+    if (not isinstance(project.get("fps"), int) or isinstance(project.get("fps"), bool) or
+            project["fps"] <= 0 or project["fps"] > MAX_FPS):
+        raise ValueError(f"FPS must be a positive integer no greater than {MAX_FPS}")
+    if (not _finite_number(project.get("duration")) or
+            not MIN_DURATION <= project["duration"] <= MAX_DURATION):
+        raise ValueError(f"Duration must be between {MIN_DURATION:g} and {MAX_DURATION:g} seconds")
     if not _finite_number(project.get("sensor_width")) or abs(project["sensor_width"] - SENSOR_WIDTH) > 1e-6:
         raise ValueError("This project uses the zip 36 mm sensor")
     keys = project.get("keyframes")

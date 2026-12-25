@@ -36,11 +36,58 @@
   let currentTime = 0;
   let camera = Core.cameraAt(project, currentTime);
   let dragHandle = null;
+  let holdFrame = true;
+  let playbackStartedAt = 0;
+  let playbackStartTime = 0;
+  let playbackFrame = null;
+  let lastPlaybackPreview = 0;
 
   function cloneCamera(value) { return Core.cloneCamera(value); }
   function status(message, kind) {
     statusBox.textContent = message;
     statusBox.className = 'status ' + (kind || '');
+  }
+  function updatePreviewMode() {
+    const held = holdFrame && film.paused;
+    $('previewMode').textContent = held ?
+      '1 FRAME HELD · ROUGH SOURCE PREVIEW' : 'ZIP SOURCE + 2D GUIDE · NOT A 3D RENDER';
+    $('holdFrame').classList.toggle('on', holdFrame);
+    $('holdFrame').setAttribute('aria-pressed', String(holdFrame));
+    $('play').textContent = film.paused ? 'Play video' : 'Pause';
+  }
+  function playbackNow() {
+    return window.performance && window.performance.now ? window.performance.now() : Date.now();
+  }
+  function stopPlaybackClock() {
+    if (playbackFrame !== null) {
+      window.cancelAnimationFrame(playbackFrame);
+      playbackFrame = null;
+    }
+  }
+  function playbackTick(timestamp) {
+    if (film.paused || holdFrame) {
+      playbackFrame = null;
+      return;
+    }
+    const now = Number.isFinite(timestamp) ? timestamp : playbackNow();
+    const elapsed = (now - playbackStartedAt) / 1000;
+    currentTime = (playbackStartTime + elapsed) % project.duration;
+    // A lightweight rough preview does not need a full display-frame update.
+    if (now - lastPlaybackPreview >= 66) {
+      camera = Core.cameraAt(project, currentTime);
+      updateTimeUI();
+      syncCameraRows();
+      applyPreview();
+      lastPlaybackPreview = now;
+    }
+    playbackFrame = window.requestAnimationFrame(playbackTick);
+  }
+  function startPlaybackClock() {
+    stopPlaybackClock();
+    playbackStartedAt = playbackNow();
+    playbackStartTime = currentTime;
+    lastPlaybackPreview = 0;
+    playbackFrame = window.requestAnimationFrame(playbackTick);
   }
   function paramValue(value, key) {
     return key === 'centerX' ? value.center[0] : key === 'centerY' ? value.center[1] : value[key];
@@ -54,6 +101,59 @@
     project.segments.forEach(function (segment, index) { segment.index = index; });
   }
   function cloneBezier(segment) { return { index: 0, bezier: segment ? segment.bezier.slice() : [0, 0, 1, 1] }; }
+
+  function syncTimingControls() {
+    $('duration').value = project.duration;
+    $('fps').value = project.fps;
+    ['seek', 'timelineSeek'].forEach(function (id) { $(id).max = project.duration; });
+  }
+
+  function drawTimingPresets() {
+    $('durationPresets').innerHTML = [5, 15, 30, 60].map(function (value) {
+      return '<button class="chip" data-duration="' + value + '">' + value + ' s</button>';
+    }).join('');
+    $('fpsPresets').innerHTML = [24, 30, 60].map(function (value) {
+      return '<button class="chip" data-fps="' + value + '">' + value + ' fps</button>';
+    }).join('');
+  }
+
+  function applyTiming() {
+    const parsedDuration = parseFloat($('duration').value);
+    const parsedFps = parseFloat($('fps').value);
+    const nextDuration = Core.clamp(Number.isFinite(parsedDuration) ? parsedDuration : project.duration,
+      Core.MIN_DURATION, Core.MAX_DURATION);
+    const nextFps = Core.clamp(Math.round(Number.isFinite(parsedFps) ? parsedFps : project.fps), 1, Core.MAX_FPS);
+    if (nextDuration === project.duration && nextFps === project.fps) {
+      syncTimingControls();
+      return;
+    }
+    const oldDuration = project.duration;
+    const ratio = nextDuration / oldDuration;
+    const last = project.keyframes.length - 1;
+    project.keyframes.forEach(function (key, index) {
+      key.t = index === 0 ? 0 : index === last ? nextDuration : key.t * ratio;
+    });
+    project.duration = nextDuration;
+    project.fps = nextFps;
+    currentTime = Core.clamp((currentTime / oldDuration) * nextDuration, 0, nextDuration);
+    holdFrame = true;
+    try { film.pause(); } catch (error) { /* metadata may not be ready */ }
+    syncTimingControls();
+    drawTimeline();
+    drawSegmentChips();
+    drawGraph();
+    seekTo(currentTime);
+    updatePreviewMode();
+    status('Clip set to ' + nextDuration + ' s at ' + nextFps + ' fps. Keyframe times were scaled; one frame is held.', 'ok');
+  }
+
+  function sourceDuration() {
+    return Number.isFinite(film.duration) && film.duration > 0 ? film.duration : Core.SOURCE_DURATION;
+  }
+
+  function sourceTimeFor(time) {
+    return Core.clamp((time / project.duration) * sourceDuration(), 0, sourceDuration());
+  }
 
   function syncCameraRows() {
     PARAM_DEFS.forEach(function (def) {
@@ -115,6 +215,14 @@
     film.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + zoom + ') rotate(' + roll + 'deg)';
   }
 
+  function holdCurrentFrame() {
+    holdFrame = true;
+    try { film.pause(); } catch (error) { /* the metadata may not be ready */ }
+    seekTo(currentTime);
+    updatePreviewMode();
+    status('One frame held at ' + currentTime.toFixed(2) + ' s. Adjust settings; the still will stay visible.', 'ok');
+  }
+
   function drawViewShortcuts() {
     $('viewPresets').innerHTML = VIEW_SHORTCUTS.map(function (item, index) {
       return '<button class="chip" data-i="' + index + '">' + item.name + '</button>';
@@ -139,7 +247,7 @@
         event.stopPropagation();
         const index = Number(element.dataset.i);
         if (event.shiftKey) deleteKey(index);
-        else seekTo(project.keyframes[index].t);
+        else seekAndHold(project.keyframes[index].t);
       });
     });
     const count = project.keyframes.length;
@@ -188,31 +296,43 @@
   }
 
   function resetCamera() {
-    project = Core.defaultProject();
+    project = Core.defaultProject({ duration: project.duration, fps: project.fps });
     selectedSegment = 0;
     currentTime = 0;
+    holdFrame = true;
     camera = Core.cameraAt(project, currentTime);
-    try { film.currentTime = 0; } catch (error) { /* metadata may not be ready */ }
+    try { film.pause(); film.currentTime = 0; } catch (error) { /* metadata may not be ready */ }
     drawTimeline();
     drawSegmentChips();
     drawGraph();
+    syncTimingControls();
     updateTimeUI();
     syncCameraRows();
     applyPreview();
-    status('Camera reset to the zip’s original push-in.', 'ok');
+    updatePreviewMode();
+    status('Camera reset to the zip’s original push-in. One frame is held; clip timing is unchanged.', 'ok');
   }
 
   function seekTo(time) {
     currentTime = Core.clamp(time, 0, project.duration);
-    try { film.currentTime = currentTime; } catch (error) { /* metadata may not be ready */ }
+    try { film.currentTime = sourceTimeFor(currentTime); } catch (error) { /* metadata may not be ready */ }
     camera = Core.cameraAt(project, currentTime);
     updateTimeUI();
     syncCameraRows();
     applyPreview();
   }
 
+  function seekAndHold(time) {
+    holdFrame = true;
+    try { film.pause(); } catch (error) { /* metadata may not be ready */ }
+    seekTo(time);
+    updatePreviewMode();
+  }
+
   function updateTimeUI() {
     $('timecode').textContent = currentTime.toFixed(2) + ' / ' + project.duration.toFixed(2) + ' s';
+    $('seek').max = project.duration;
+    $('timelineSeek').max = project.duration;
     $('seek').value = currentTime;
     $('timelineSeek').value = currentTime;
   }
@@ -377,30 +497,68 @@
   }
 
   $('play').addEventListener('click', function () {
-    if (film.paused) film.play().catch(function () { status('Tap Play again to start the source video.', 'error'); });
-    else film.pause();
+    if (film.paused) {
+      holdFrame = false;
+      updatePreviewMode();
+      const playback = film.play();
+      if (playback && playback.catch) playback.catch(function () {
+        holdFrame = true;
+        updatePreviewMode();
+        status('Tap Play video again to start the source video.', 'error');
+      });
+    } else holdCurrentFrame();
   });
-  film.addEventListener('play', function () { $('play').textContent = 'Pause'; });
-  film.addEventListener('pause', function () { $('play').textContent = 'Play'; });
+  $('holdFrame').addEventListener('click', holdCurrentFrame);
+  film.addEventListener('play', function () {
+    holdFrame = false;
+    startPlaybackClock();
+    updatePreviewMode();
+  });
+  film.addEventListener('pause', function () { stopPlaybackClock(); updatePreviewMode(); });
   film.addEventListener('timeupdate', function () {
-    if (film.paused) return;
-    currentTime = Core.clamp(film.currentTime, 0, project.duration);
+    // requestAnimationFrame owns project time during normal playback. This
+    // fallback only runs if a WebView does not provide an active clock.
+    if (film.paused || holdFrame || playbackFrame !== null) return;
+    currentTime = Core.clamp((film.currentTime / sourceDuration()) * project.duration, 0, project.duration);
     camera = Core.cameraAt(project, currentTime);
     updateTimeUI(); syncCameraRows(); applyPreview();
   });
-  film.addEventListener('error', function () { status('The bundled source video could not be decoded on this WebView.', 'error'); });
+  film.addEventListener('loadedmetadata', function () {
+    if (holdFrame) {
+      try { film.currentTime = sourceTimeFor(currentTime); } catch (error) { /* metadata may not be ready */ }
+    }
+    updatePreviewMode();
+  });
+  film.addEventListener('error', function () {
+    stopPlaybackClock();
+    status('The bundled source video could not be decoded on this WebView.', 'error');
+  });
   ['seek', 'timelineSeek'].forEach(function (id) {
-    $(id).addEventListener('input', function (event) { film.pause(); seekTo(parseFloat(event.target.value)); });
+    $(id).addEventListener('input', function (event) { seekAndHold(parseFloat(event.target.value)); });
   });
   $('timeline').addEventListener('dblclick', function (event) {
     if (event.target.classList.contains('key')) return;
     const rect = $('timeline').getBoundingClientRect();
     const time = Core.clamp((event.clientX - rect.left) / rect.width, 0, 1) * project.duration;
-    seekTo(time); upsertKey(time, camera);
+    seekAndHold(time); upsertKey(time, camera);
   });
   $('addKey').addEventListener('click', function () { upsertKey(currentTime, camera); });
   $('resetKeys').addEventListener('click', resetCamera);
   $('guideEnabled').addEventListener('change', applyPreview);
+  $('duration').addEventListener('change', applyTiming);
+  $('fps').addEventListener('change', applyTiming);
+  $('durationPresets').addEventListener('click', function (event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    $('duration').value = button.dataset.duration;
+    applyTiming();
+  });
+  $('fpsPresets').addEventListener('click', function (event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    $('fps').value = button.dataset.fps;
+    applyTiming();
+  });
   $('viewPresets').addEventListener('click', function (event) {
     const button = event.target.closest('button');
     if (button) applyViewShortcut(Number(button.dataset.i));
@@ -411,6 +569,8 @@
   window.addEventListener('resize', drawGraph);
 
   buildCameraRows();
+  drawTimingPresets();
+  syncTimingControls();
   drawViewShortcuts();
   drawEasePresets();
   drawTimeline();
@@ -418,5 +578,6 @@
   syncCameraRows();
   applyPreview();
   updateTimeUI();
+  updatePreviewMode();
   requestAnimationFrame(drawGraph);
 })();

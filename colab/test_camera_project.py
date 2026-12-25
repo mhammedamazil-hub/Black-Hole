@@ -45,6 +45,17 @@ class CameraProjectTests(unittest.TestCase):
         self.assertAlmostEqual(sample_camera(project, 3.0)['azimuth'], 24, delta=1e-5)
         self.assertAlmostEqual(sample_camera(project, 1.25)['azimuth'], 10, delta=1e-5)
 
+    def test_custom_duration_and_fps(self):
+        project = default_project(duration=60, fps=60)
+        self.assertTrue(validate_project(project))
+        self.assertEqual(frame_count(project), 3600)
+        self.assertEqual(project['keyframes'][1]['t'], 60)
+        self.assertAlmostEqual(sample_camera(project, 30)['distance'], 103.125, delta=1e-5)
+        with self.assertRaises(ValueError):
+            validate_project(default_project(duration=61, fps=60))
+        with self.assertRaises(ValueError):
+            validate_project(default_project(duration=5, fps=241))
+
     def test_missing_segment_is_rejected(self):
         project = default_project()
         project['segments'] = []

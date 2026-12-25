@@ -13,12 +13,12 @@
   video{display:block;width:100%;height:100%;object-fit:cover;transform-origin:center;transition:transform .12s linear}
   .badge{position:absolute;left:9px;top:9px;padding:5px 8px;border:1px solid #5b4b00;border-radius:6px;background:#101014cc;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.05em;pointer-events:none}
   .preview-note{position:absolute;right:9px;bottom:9px;max-width:70%;padding:5px 8px;border-radius:6px;background:#101014cc;color:#d4d4dc;font-size:10px;pointer-events:none}
-  .transport{display:flex;align-items:center;gap:9px;margin:10px 0 14px}.transport input{flex:1;accent-color:var(--gold)}#timecode{white-space:nowrap;color:var(--dim);font:11px ui-monospace,monospace}
+  .transport{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:10px 0 8px}.transport input{flex:1;min-width:120px;accent-color:var(--gold)}#timecode{white-space:nowrap;color:var(--dim);font:11px ui-monospace,monospace}button.on{border-color:var(--gold);color:var(--gold);background:#282314}.preview-help{color:var(--dim);font-size:11px;margin:0 0 14px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.tabs{display:flex;border-bottom:1px solid var(--line);padding:7px;gap:5px}.tab{flex:1;border:0;background:transparent;color:var(--dim);padding:10px}.tab.on{background:#24242b;color:#fff;box-shadow:inset 0 -2px var(--gold)}
   .page{padding:12px}.page[hidden]{display:none}.hint{color:var(--dim);font-size:11px;margin:0 0 11px}.section{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:15px 0 8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{padding:7px 9px;font-size:11px;border-radius:8px}.chip.on{border-color:var(--gold);color:var(--gold);background:#282314}
   .slider{padding:8px 0;border-bottom:1px solid #222228}.slider-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}.slider label{font-weight:700}.slider small{color:var(--dim);font-weight:400;margin-left:5px}.slider output{color:var(--gold);font:11px ui-monospace,monospace}.slider input{width:100%;accent-color:var(--gold)}
-  .row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.check{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12px;margin:10px 0}.check input{accent-color:var(--gold)}
+  .row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.timing-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.timing-row label{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:11px}.timing-row input{width:130px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#0d0d10;color:var(--text);accent-color:var(--gold)}.check{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12px;margin:10px 0}.check input{accent-color:var(--gold)}
   #keyCount{color:var(--dim);font-size:11px;margin:8px 0}.timeline{position:relative;height:58px;margin:8px 0 12px;border:1px solid var(--line);border-radius:9px;background:#101014;overflow:hidden}.timeline input{position:absolute;left:0;right:0;bottom:0;width:100%;accent-color:var(--gold)}#keyLayer{position:absolute;left:0;right:0;top:0;height:30px}.key{position:absolute;top:15px;width:12px;height:12px;background:var(--gold);border:2px solid #101014;transform:translate(-50%,-50%) rotate(45deg);cursor:pointer}.key:hover{background:#ffe36a}
   #easeGraph{display:block;width:100%;height:180px;border:1px solid var(--line);border-radius:9px;background:#0d0d10;touch-action:none}#easeLabel{color:var(--dim);font:11px ui-monospace,monospace;margin:7px 0}.status{min-height:20px;margin-top:12px;color:var(--dim);font-size:11px}.status.error{color:#ff9b9b}.status.ok{color:var(--green)}
   .render-card{padding:14px;border:1px solid var(--line);border-radius:10px;background:#101014}.render-card h2{font-size:16px;margin:0 0 8px}.render-card p,.render-card li{color:var(--dim);font-size:12px}.render-card ol{padding-left:20px}.render-card a{color:var(--green)}
@@ -37,21 +37,31 @@
       <source src="blackhole.mp4" type="video/mp4">
       <source src="blackhole.webm" type="video/webm">
     </video>
-    <div class="badge">ZIP SOURCE + 2D GUIDE · NOT A 3D RENDER</div>
+    <div class="badge" id="previewMode">1 FRAME HELD · ROUGH SOURCE PREVIEW</div>
     <div class="preview-note">True camera render: Google Colab</div>
   </section>
 
   <div class="transport">
-    <button id="play">Play</button>
+    <button id="play">Play video</button>
+    <button id="holdFrame" class="on" aria-pressed="true" title="Pause and keep the current source frame visible">Hold 1 frame</button>
     <input id="seek" aria-label="Video time" type="range" min="0" max="5" step="0.001" value="0">
     <span id="timecode">0.00 / 5.00 s</span>
   </div>
+  <p class="preview-help">Hold 1 frame keeps one source frame visible while you edit. Play video advances the camera timeline in real time; the 5 s source loops as a rough reference for longer clips. Neither mode is a Blender render.</p>
 
   <section class="panel">
     <div class="tabs"><button class="tab on" data-page="camera">Camera</button><button class="tab" data-page="render">Render</button></div>
     <div class="page" id="page-camera">
-      <p class="hint">The source video stays local. The optional guide approximates framing only; azimuth and elevation are true 3D camera values exported to Blender.</p>
+      <p class="hint">Hold 1 frame keeps the current source still visible while you edit. The optional guide approximates framing only; azimuth and elevation are true 3D camera values exported to Blender.</p>
       <label class="check"><input id="guideEnabled" type="checkbox" checked> Show 2D framing guide</label>
+      <div class="section">Clip timing</div>
+      <div class="timing-row">
+        <label>Duration · seconds<input id="duration" type="number" min="1" max="60" step="1" value="5"></label>
+        <label>Frames per second<input id="fps" type="number" min="1" max="240" step="1" value="24"></label>
+      </div>
+      <div class="chips" id="durationPresets" aria-label="Duration shortcuts"></div>
+      <div class="chips" id="fpsPresets" aria-label="Frame rate shortcuts"></div>
+      <p class="hint">Choose 1–60 seconds and 1–240 fps. Changing duration scales keyframe times proportionally. Timings other than 5 s / 24 fps use raw Cycles encoding in Colab.</p>
       <div class="section">View shortcuts</div>
       <div class="chips" id="viewPresets"></div>
       <div class="section">Camera</div>
@@ -84,7 +94,7 @@
           <li>Run all cells. Download the rendered MP4 when finished.</li>
         </ol>
         <div class="row"><button class="primary" id="exportRender">Export Colab package</button><button id="downloadJson">Download JSON instead</button></div>
-        <p>On a weaker tablet, use the source preview and keyframe timeline to plan the shot. The tablet does not claim to perform the Blender render.</p>
+        <p>On a weaker tablet, use <b>Hold 1 frame</b> and the keyframe timeline to plan the shot. The still is a rough source reference; the tablet does not claim to perform the Blender render.</p>
       </div>
     </div>
   </section>

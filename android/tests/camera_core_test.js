@@ -36,6 +36,15 @@ three.segments[1].bezier = [0, 0, 1, 1];
 assert(Math.abs(Core.cameraAt(three, 3.0).azimuth - 24) < 1e-5);
 assert(Math.abs(Core.cameraAt(three, 1.25).azimuth - firstMiddle) < 1e-5);
 
+const customTiming = Core.defaultProject({ duration: 60, fps: 60 });
+assert.strictEqual(Core.validateProject(customTiming), true);
+assert.strictEqual(customTiming.keyframes[1].t, 60);
+assert(Math.abs(Core.cameraAt(customTiming, 30).distance - 103.125) < 1e-5);
+const invalidTiming = Core.defaultProject({ duration: 61, fps: 60 });
+assert.throws(() => Core.validateProject(invalidTiming), /Duration/);
+const invalidFps = Core.defaultProject({ duration: 5, fps: 241 });
+assert.throws(() => Core.validateProject(invalidFps), /FPS/);
+
 const invalid = Core.defaultProject();
 invalid.segments = [];
 assert.throws(() => Core.validateProject(invalid), /easing/);

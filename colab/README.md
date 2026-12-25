@@ -28,6 +28,12 @@ frame_width = distance * 36 / focal_mm
 
 It then calls the archive's `lighting.setup_camera(...)` with those values. This preserves the archive's camera math rather than introducing a second 3D renderer.
 
+## Clip timing
+
+The Android editor accepts **1–60 seconds** and **1–240 fps**, including the 24, 30, and 60 fps shortcuts. Changing duration scales all keyframe times proportionally; changing FPS keeps their times unchanged. The project JSON carries `duration` and `fps`, and the wrapper renders `round(duration × fps)` frames.
+
+The zip's `scripts/finish.py` is fixed to 120 frames at 24 fps for a 5-second clip. The notebook therefore uses that original finishing pass only for **5 s / 24 fps**. Other timings automatically use the raw Cycles MP4 encoder, preserving the requested frame count and frame rate without editing the archived script. The archive's rigid 30° disk rotation is applied over the rendered clip, as in `animate.py` when its total frame count is changed; there is no new rotation control.
+
 ## Render in Colab
 
 1. Choose **Runtime → Change runtime type → GPU** (a free GPU tier when available).
@@ -48,6 +54,6 @@ The default notebook uses the archive's original `scripts/finish.py` pass after 
 
 ## Preview limitation
 
-The Android WebView plays the exact bundled `blackhole.mp4` and can show an optional 2D framing guide. It does **not** claim that this baked video provides true azimuth/elevation camera movement. The actual 3D camera render happens in Colab with the zip's Blender/Cycles pipeline.
+The Android WebView defaults to **Hold 1 frame**: one exact source frame remains visible while settings are edited, and seeking time-maps a new still for longer clips. **Play video** advances the camera timeline in real time while the 5-second source loops as a rough reference for longer clips. The still uses an optional 2D framing guide; it does **not** claim that this baked video provides true azimuth/elevation camera movement. The actual 3D camera render happens in Colab with the zip's Blender/Cycles pipeline.
 
 The Android project is a debug APK workflow for the Galaxy A9 class of Android tablet. Build it from the repository's `build-android-apk` GitHub Actions workflow; the workflow uploads both the APK and the Colab package as artifacts.

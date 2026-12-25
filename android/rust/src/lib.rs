@@ -7,6 +7,9 @@ use std::path::PathBuf;
 
 pub const SENSOR_WIDTH: f64 = 36.0;
 pub const FORMAT: &str = "gargantua-camera-v1";
+pub const MIN_DURATION: f64 = 1.0;
+pub const MAX_DURATION: f64 = 60.0;
+pub const MAX_FPS: u32 = 240;
 
 /// Editable camera values. Distance and horizontal FOV map exactly to the
 /// zip's frame_width/focal_mm arguments in lighting.setup_camera.
@@ -64,8 +67,16 @@ pub fn validate(project: &CameraProject) -> Result<(), String> {
     if project.format != FORMAT {
         return Err("unsupported camera project format".into());
     }
-    if project.fps == 0 || !project.duration.is_finite() || project.duration <= 0.0 {
-        return Err("fps and duration must be positive".into());
+    if project.fps == 0 || project.fps > MAX_FPS {
+        return Err(format!("fps must be between 1 and {MAX_FPS}"));
+    }
+    if !project.duration.is_finite()
+        || project.duration < MIN_DURATION
+        || project.duration > MAX_DURATION
+    {
+        return Err(format!(
+            "duration must be between {MIN_DURATION} and {MAX_DURATION} seconds"
+        ));
     }
     if (project.sensor_width - SENSOR_WIDTH).abs() > 1e-6 {
         return Err("this project uses the zip 36 mm sensor".into());
@@ -281,6 +292,21 @@ mod tests {
         let camera = camera(104.58333333333333);
         assert!((camera.focal_mm() - 300.0).abs() < 1e-8);
         assert!((camera.frame_width() - 12.55).abs() < 1e-8);
+    }
+
+    #[test]
+    fn supports_custom_duration_and_fps() {
+        let mut project = project();
+        project.duration = 60.0;
+        project.fps = 60;
+        project.keyframes[1].t = 60.0;
+        validate(&project).unwrap();
+        assert!((sample_camera(&project, 30.0).distance - 103.125).abs() < 1e-5);
+        project.duration = 61.0;
+        assert!(validate(&project).is_err());
+        project.duration = 60.0;
+        project.fps = 241;
+        assert!(validate(&project).is_err());
     }
 
     #[test]

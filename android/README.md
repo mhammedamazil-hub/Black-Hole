@@ -7,8 +7,11 @@ A Rust-backed Android/WebView camera editor for the Galaxy A9 class of Android t
 - Plays the exact `blackhole.mp4` / `blackhole.webm` assets from the supplied zip.
 - Edits Azimuth, Elevation, Distance, Field of view, Roll, and Frame centre X/Y.
 - Adds/removes camera keyframes and edits an independent cubic-Bézier easing graph for every segment.
+- Sets clip duration from 1–60 seconds and frame rate from 1–240 fps, including 24/30/60 fps shortcuts; duration changes scale keyframes proportionally.
+- Uses raw Cycles encoding in Colab for timings other than the archive's fixed 5-second/24-fps finishing pass.
 - Exports a shareable `gargantua-colab-package.zip` containing the validated camera JSON, the unchanged original zip, and the Colab wrapper/notebook.
-- Shows the source video with an optional 2D framing guide. This is explicitly **not** a true 3D preview; azimuth/elevation are rendered by the original Blender pipeline in Colab.
+- **Hold 1 frame** is the default preview: one source frame stays visible while camera settings are edited, and seeking selects a new still. **Play video** resumes continuous playback.
+- The still uses an optional 2D framing guide. This is explicitly **not** a true 3D preview; azimuth/elevation are rendered by the original Blender pipeline in Colab.
 
 ## Build with GitHub Actions
 

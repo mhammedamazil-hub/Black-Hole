@@ -8,6 +8,10 @@
 
   const FPS = 24;
   const DURATION = 5;
+  const SOURCE_DURATION = 5;
+  const MIN_DURATION = 1;
+  const MAX_DURATION = 60;
+  const MAX_FPS = 240;
   const SENSOR_WIDTH = 36;
   const DEFAULT_FRAME_WIDTH = 12.55;
   const DEFAULT_END_FRAME_WIDTH = 12.2;
@@ -67,15 +71,17 @@
     };
   }
 
-  function defaultProject() {
+  function defaultProject(options) {
+    const duration = options && options.duration !== undefined ? options.duration : DURATION;
+    const fps = options && options.fps !== undefined ? options.fps : FPS;
     return {
       format: FORMAT,
-      fps: FPS,
-      duration: DURATION,
+      fps: fps,
+      duration: duration,
       sensor_width: SENSOR_WIDTH,
       keyframes: [
         { t: 0, camera: cameraFromZip(DEFAULT_FRAME_WIDTH, DEFAULT_FOCAL_MM) },
-        { t: DURATION, camera: cameraFromZip(DEFAULT_END_FRAME_WIDTH, DEFAULT_FOCAL_MM) }
+        { t: duration, camera: cameraFromZip(DEFAULT_END_FRAME_WIDTH, DEFAULT_FOCAL_MM) }
       ],
       segments: [{ index: 0, bezier: [0, 0, 1, 1] }]
     };
@@ -149,8 +155,12 @@
 
   function validateProject(project) {
     if (!project || project.format !== FORMAT) throw new Error('Unsupported camera project format');
-    if (!Number.isInteger(project.fps) || project.fps <= 0) throw new Error('FPS must be a positive integer');
-    if (!Number.isFinite(project.duration) || project.duration <= 0) throw new Error('Duration must be positive');
+    if (!Number.isInteger(project.fps) || project.fps <= 0 || project.fps > MAX_FPS) {
+      throw new Error('FPS must be a positive integer no greater than ' + MAX_FPS);
+    }
+    if (!Number.isFinite(project.duration) || project.duration < MIN_DURATION || project.duration > MAX_DURATION) {
+      throw new Error('Duration must be between ' + MIN_DURATION + ' and ' + MAX_DURATION + ' seconds');
+    }
     if (project.sensor_width !== SENSOR_WIDTH) throw new Error('This project uses the zip 36 mm sensor');
     if (!Array.isArray(project.keyframes) || project.keyframes.length < 2) throw new Error('At least two camera keyframes are required');
     if (!Array.isArray(project.segments) || project.segments.length !== project.keyframes.length - 1) {
@@ -180,6 +190,10 @@
   return {
     FPS: FPS,
     DURATION: DURATION,
+    SOURCE_DURATION: SOURCE_DURATION,
+    MIN_DURATION: MIN_DURATION,
+    MAX_DURATION: MAX_DURATION,
+    MAX_FPS: MAX_FPS,
     SENSOR_WIDTH: SENSOR_WIDTH,
     FORMAT: FORMAT,
     clamp: clamp,
