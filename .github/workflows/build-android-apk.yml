@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -102,6 +102,22 @@ jobs:
 
       - name: Build Colab download package
         run: python3 colab/package.py
+
+      - name: Publish downloadable release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view gargantua-android-debug >/dev/null 2>&1; then
+            gh release create gargantua-android-debug \
+              --target "$GITHUB_SHA" \
+              --title "Gargantua Android camera (debug)" \
+              --notes "Rust/WebView camera editor and Colab handoff. Debug APK for Android tablets; final 3D rendering is performed in Colab." \
+              --prerelease
+          fi
+          gh release upload gargantua-android-debug \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            out/gargantua-colab-package.zip \
+            --clobber
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
