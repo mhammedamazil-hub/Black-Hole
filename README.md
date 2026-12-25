@@ -20,13 +20,16 @@ python3 -m http.server 8000
 
 Everything is local: no uploads, no server, no dependencies.
 
-## /realone player
+## /realone camera editor
 
-`realone/` contains the extracted player from `modify-black-hole-animation-effects.zip`.
-It is published alongside this studio at `/realone/` on GitHub Pages. The original
-player look and baked video are preserved; the additive **Camera** menu controls
-keyframe placement and per-segment easing graphs. Camera renders keep the original
-rotation and playback speed.
+`realone/` is published at `/realone/` on GitHub Pages. It uses the WebGL black-hole
+renderer with the full **Camera** controls (azimuth, elevation, distance, field of
+view, roll, and frame centre), keyframes, and a separate easing graph for each
+segment between keys. The **Look** panel is removed; Render and Export remain.
+
+The live preview stays at minimum quality, while releasing a camera control shows
+one full-quality frame. Disk rotation uses the zip's fixed source timing: 30° over
+its original 5-second, 24 fps clip (6° per second), with no additional rotation control.
 
 ## Instagram reel (Remotion, rendered by GitHub Actions)
 
