@@ -58,17 +58,8 @@ jobs:
         working-directory: android/rust
         run: |
           echo "NDK home: $ANDROID_NDK_HOME"
-          cargo ndk --version
-          set +e
           cargo ndk --platform 26 -t arm64-v8a -t armeabi-v7a \
-            -o ../app/src/main/jniLibs build --release > /tmp/realone-cargo-ndk.log 2>&1
-          status=$?
-          cat /tmp/realone-cargo-ndk.log
-          if [ "$status" -ne 0 ]; then
-            details=$(tail -n 16 /tmp/realone-cargo-ndk.log | tr '\n' ' ' | tr -d '\r')
-            echo "::error::cargo-ndk failed with exit $status: $details"
-            exit "$status"
-          fi
+            -o ../app/src/main/jniLibs build --release
 
       - name: Check packaged renderer copies
         run: |
@@ -94,6 +85,20 @@ jobs:
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Verify APK contents
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk"
+          unzip -l "$apk" | grep -E 'lib/arm64-v8a/librealone_camera.so|lib/armeabi-v7a/librealone_camera.so|assets/index.html|assets/blackhole.mp4|assets/modify-black-hole-animation-effects.zip'
+          for entry in \
+            'lib/arm64-v8a/librealone_camera.so' \
+            'lib/armeabi-v7a/librealone_camera.so' \
+            'assets/index.html' \
+            'assets/blackhole.mp4' \
+            'assets/modify-black-hole-animation-effects.zip'; do
+            unzip -l "$apk" | grep -q "$entry"
+          done
 
       - name: Build Colab download package
         run: python3 colab/package.py
