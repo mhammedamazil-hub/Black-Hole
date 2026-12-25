@@ -26,7 +26,8 @@ Install JDK 17, Android SDK platform 35/build-tools 35.0.0, Android NDK 26.1.109
 ```bash
 cargo install cargo-ndk --locked
 rustup target add aarch64-linux-android armv7-linux-androideabi
-export ANDROID_NDK_ROOT=/path/to/android-sdk/ndk/26.1.10909125
+export ANDROID_NDK_HOME=/path/to/android-sdk/ndk/26.1.10909125
+export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
 ```
 
 From this directory:
