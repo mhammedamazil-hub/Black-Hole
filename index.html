@@ -589,11 +589,16 @@ vec3 diskShade(vec3 pm, float rm, vec3 toCam){
   float t = clamp((rm - 3.1) / max(R_OUT - 3.1, 0.5), 0.0, 1.0);
 
   float ang = atan(pm.z, pm.x);
-  float pa = (ang + 3.0 * sqrt(max(rm, 0.001)) / 4.0) / 0.27;      // spiral shear
+  // integer-multiple spiral phase: identical after ang += 2*PI -> no seam line
+  float th = (ang + 3.0 * sqrt(max(rm, 0.001)) / 4.0) * 3.0;
+  vec2 cir = vec2(cos(th), sin(th));
   float omega = 6.0 * pow(max(rm, 1.0), -1.5) * uRot;              // keplerian-ish
-  vec2 np = vec2(pa + uTime * omega, rm * 1.7);
+  float rotT = uTime * omega * 3.0;                                 // differential swirl
+  vec2 cirR = vec2(cir.x * cos(rotT) - cir.y * sin(rotT),
+                   cir.x * sin(rotT) + cir.y * cos(rotT));
+  vec2 np = cirR * 2.1 + vec2(rm * 1.7, rm * 0.55);
   float n1 = fbm(np);
-  float n2 = fbm(np * vec2(0.35, 2.6) + vec2(4.2, 8.8));
+  float n2 = fbm(cirR * vec2(3.3, 1.15) + vec2(4.2, 8.8) + vec2(rm * 0.6, rm * 2.4));
   float band = pow(clamp(0.05 + 0.95 * n1 * (0.55 + 0.75 * n2), 0.0, 1.0), 2.0);
 
   vec3 hot  = vec3(1.00, 0.97, 0.93);

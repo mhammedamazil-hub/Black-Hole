@@ -17,7 +17,7 @@ type Key = { t: number; cam: Cam; ease: string };
 const KEYS: Key[] = [
   { t: 0,     cam: { az: -35, el: -20, dist: 620, fov: 50, roll: -6,  cx: 0.5,  cy: 0.5  }, ease: 'linear' },
   { t: 4,     cam: { az:  25, el: -35, dist: 300, fov: 54, roll: -14, cx: 0.5,  cy: 0.5  }, ease: 'expo'   }, // snap in
-  { t: 8,     cam: { az: 125, el:  -7, dist: 130, fov: 58, roll:  -3, cx: 0.5,  cy: 0.5  }, ease: 'inout'  }, // whip across
+  { t: 8,     cam: { az: 125, el: -14, dist: 185, fov: 57, roll:  -3, cx: 0.5,  cy: 0.5  }, ease: 'inout'  }, // whip across
   { t: 11.5,  cam: { az: 215, el:   4, dist: 175, fov: 60, roll:   6, cx: 0.5,  cy: 0.52 }, ease: 'out'    }, // ease to edge-on
   { t: 15,    cam: { az: 300, el: -45, dist: 280, fov: 54, roll: -12, cx: 0.5,  cy: 0.5  }, ease: 'inout'  }, // swing over the top
   { t: 20,    cam: { az: 353, el: -24, dist: 520, fov: 50, roll:  -6, cx: 0.5,  cy: 0.48 }, ease: 'out'    }, // settle wide

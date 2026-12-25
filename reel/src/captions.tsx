@@ -314,7 +314,7 @@ const Cta: React.FC<{ dur: number }> = ({ dur }) => {
         </div>
 
         {/* comment bubble */}
-        <svg width="150" height="150" viewBox="0 0 150 150" style={{ position: 'absolute', right: -118, top: -96, transform: `rotate(10deg) scale(${bubScale})` }}>
+        <svg width="150" height="150" viewBox="0 0 150 150" style={{ position: 'absolute', right: -138, top: -116, transform: `rotate(10deg) scale(${bubScale})` }}>
           <path
             d="M20 22 h110 a16 16 0 0 1 16 16 v56 a16 16 0 0 1 -16 16 h-58 l-30 26 v-26 h-22 a16 16 0 0 1 -16 -16 v-56 a16 16 0 0 1 16 -16 z"
             fill="#101014"
