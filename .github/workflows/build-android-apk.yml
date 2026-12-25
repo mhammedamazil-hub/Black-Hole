@@ -59,8 +59,16 @@ jobs:
         run: |
           echo "NDK home: $ANDROID_NDK_HOME"
           cargo ndk --version
+          set +e
           cargo ndk -p 26 -t arm64-v8a -t armeabi-v7a \
-            -o ../app/src/main/jniLibs build --release
+            -o ../app/src/main/jniLibs build --release > /tmp/realone-cargo-ndk.log 2>&1
+          status=$?
+          cat /tmp/realone-cargo-ndk.log
+          if [ "$status" -ne 0 ]; then
+            details=$(tail -n 16 /tmp/realone-cargo-ndk.log | tr '\n' ' ' | tr -d '\r')
+            echo "::error::cargo-ndk failed with exit $status: $details"
+            exit "$status"
+          fi
 
       - name: Check packaged renderer copies
         run: |
