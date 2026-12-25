@@ -20,6 +20,14 @@ python3 -m http.server 8000
 
 Everything is local: no uploads, no server, no dependencies.
 
+## /realone player
+
+`realone/` contains the extracted player from `modify-black-hole-animation-effects.zip`.
+It is published alongside this studio at `/realone/` on GitHub Pages. The original
+player look and baked video are preserved; the additive **Camera** menu controls
+keyframe placement and per-segment easing graphs. Camera renders keep the original
+rotation and playback speed.
+
 ## Instagram reel (Remotion, rendered by GitHub Actions)
 
 `reel/` contains a Remotion project that renders a **20 s, 1080×1920 Instagram Reel**

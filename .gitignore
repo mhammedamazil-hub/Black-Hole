@@ -1,5 +1,6 @@
 node_modules/
 reel/out/
 out/
+dist/
 *.log
 .DS_Store

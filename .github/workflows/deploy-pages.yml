@@ -1,12 +1,13 @@
 name: deploy-studio-pages
 
-# Publishes the single-file Gargantua Studio (index.html) to GitHub Pages
-# whenever a PR is merged to main (a merge is a push to main).
+# Publishes the single-file Gargantua Studio (index.html) and the /realone
+# player to GitHub Pages whenever a PR is merged to main (a merge is a push to main).
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'realone/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -29,12 +30,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: realone/package-lock.json
+
       - uses: actions/configure-pages@v5
 
-      - name: Stage the studio site
+      - name: Build the /realone player
+        working-directory: realone
         run: |
-          mkdir -p _site
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Stage the studio and /realone sites
+        run: |
+          mkdir -p _site/realone
           cp index.html _site/index.html
+          cp -r realone/dist/. _site/realone/
 
       - uses: actions/upload-pages-artifact@v3
         with:
