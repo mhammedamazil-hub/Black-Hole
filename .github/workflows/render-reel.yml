@@ -1,0 +1,95 @@
+name: render-reel
+
+on:
+  push:
+    branches: [arena/015a814e-black-hole]
+    paths:
+      - 'reel/**'
+      - '.github/workflows/render-reel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-reel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stills:
+    name: typecheck + preview stills
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: reel/package-lock.json
+
+      - name: Install
+        working-directory: reel
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: reel
+        run: npx tsc --noEmit
+
+      - name: Render one still per caption scene
+        working-directory: reel
+        run: |
+          npx remotion still src/index.ts InstagramReel out/scene1-hook.png    --frame=45   --gl=swangle
+          npx remotion still src/index.ts InstagramReel out/scene2-explain.png --frame=170  --gl=swangle
+          npx remotion still src/index.ts InstagramReel out/scene3-credit.png  --frame=285  --gl=swangle
+          npx remotion still src/index.ts InstagramReel out/scene4-blender.png --frame=405  --gl=swangle
+          npx remotion still src/index.ts InstagramReel out/scene5-cta.png     --frame=545  --gl=swangle
+
+      - name: Upload stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-stills
+          path: reel/out/*.png
+          if-no-files-found: error
+          retention-days: 30
+
+  full:
+    name: render 20s video
+    needs: stills
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: reel/package-lock.json
+
+      - name: Install
+        working-directory: reel
+        run: npm ci
+
+      - name: Render MP4 (1080x1920, 30fps, 20s)
+        working-directory: reel
+        run: npx remotion render src/index.ts InstagramReel out/blackhole-reel.mp4 --gl=swangle --crf=18
+
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-video
+          path: reel/out/blackhole-reel.mp4
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish as release asset (stable download link)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create instagram-reel reel/out/blackhole-reel.mp4 \
+            --title "Black hole Instagram reel — 20s, 1080x1920" \
+            --notes "Rendered by GitHub Actions (Remotion + WebGL geodesic ray-marcher). Vertical MP4 for Instagram Reels." \
+            --latest \
+          || gh release upload instagram-reel reel/out/blackhole-reel.mp4 --clobber
