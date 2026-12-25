@@ -60,7 +60,7 @@ jobs:
           echo "NDK home: $ANDROID_NDK_HOME"
           cargo ndk --version
           set +e
-          cargo ndk -p 26 -t arm64-v8a -t armeabi-v7a \
+          cargo ndk --platform 26 -t arm64-v8a -t armeabi-v7a \
             -o ../app/src/main/jniLibs build --release > /tmp/realone-cargo-ndk.log 2>&1
           status=$?
           cat /tmp/realone-cargo-ndk.log

@@ -35,7 +35,7 @@ From this directory:
 ```bash
 cd rust
 cargo test
-cargo ndk -p 26 -t arm64-v8a -t armeabi-v7a \
+cargo ndk --platform 26 -t arm64-v8a -t armeabi-v7a \
   -o ../app/src/main/jniLibs build --release
 cd ..
 ./gradlew :app:assembleDebug
