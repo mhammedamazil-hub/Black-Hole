@@ -1,0 +1,47 @@
+{
+  "format": "gargantua-camera-v1",
+  "fps": 24,
+  "duration": 5.0,
+  "sensor_width": 36.0,
+  "keyframes": [
+    {
+      "t": 0.0,
+      "camera": {
+        "azimuth": 0.0,
+        "elevation": 3.0,
+        "distance": 104.58333333333333,
+        "field_of_view": 6.867260724901044,
+        "roll": 11.7,
+        "center": [
+          0.228,
+          0.008
+        ]
+      }
+    },
+    {
+      "t": 5.0,
+      "camera": {
+        "azimuth": 0.0,
+        "elevation": 3.0,
+        "distance": 101.66666666666667,
+        "field_of_view": 6.867260724901044,
+        "roll": 11.7,
+        "center": [
+          0.228,
+          0.008
+        ]
+      }
+    }
+  ],
+  "segments": [
+    {
+      "index": 0,
+      "bezier": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

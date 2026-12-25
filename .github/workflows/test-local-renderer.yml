@@ -1,0 +1,40 @@
+name: test-local-renderer
+
+on:
+  push:
+    branches: [arena/eb4a859c-black-hole]
+    paths:
+      - 'renderer/**'
+      - '.github/workflows/test-local-renderer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Local renderer core and page syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test camera, timing, and easing
+        run: node renderer/core.test.cjs
+      - name: Check standalone page JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+          text = Path('renderer/index.html').read_text()
+          scripts = [s for s in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', text, re.S) if s.strip()]
+          with tempfile.TemporaryDirectory() as directory:
+              for index, script in enumerate(scripts):
+                  path = Path(directory) / f'inline-{index}.js'
+                  path.write_text(script)
+                  subprocess.run(['node', '--check', str(path)], check=True)
+          print('Local renderer page JavaScript syntax passed')
+          PY
