@@ -367,3 +367,5 @@ export const Captions: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// revision: CI preview-probe loop (stills + ffprobe committed back per run)
