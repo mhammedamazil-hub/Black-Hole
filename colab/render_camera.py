@@ -88,21 +88,58 @@ def parse_frames(specification: str, count: int) -> list[int]:
     return frames
 
 
+def parse_resolution(specification: str) -> tuple[int, int]:
+    """Parse a Cycles resolution, rejecting dimensions FFmpeg cannot encode safely."""
+    try:
+        values = tuple(int(value) for value in specification.lower().split("x"))
+    except ValueError as error:
+        raise ValueError("Resolution must be WIDTHxHEIGHT") from error
+    if len(values) != 2 or min(values) < 16 or any(value % 2 for value in values):
+        raise ValueError("Resolution must be WIDTHxHEIGHT with even dimensions of at least 16")
+    return values
+
+
 def encode_frames(frames_dir: Path, output: Path, project: dict) -> None:
-    """Optional raw Cycles encode; the notebook can instead use finish.py."""
+    """Encode raw Cycles PNGs and verify the requested timing in the MP4."""
     count = frame_count(project)
     missing = [frame for frame in range(1, count + 1) if not (frames_dir / f"f_{frame:04d}.png").exists()]
     if missing:
         raise FileNotFoundError(f"Cannot encode; missing {len(missing)} frames, first is {missing[0]}")
     output.parent.mkdir(parents=True, exist_ok=True)
+    fps = project["fps"]
     command = [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-        "-framerate", str(project["fps"]), "-start_number", "1",
-        "-i", str(frames_dir / "f_%04d.png"), "-frames:v", str(count),
+        "-framerate", str(fps), "-start_number", "1",
+        "-i", str(frames_dir / "f_%04d.png"), "-frames:v", str(count), "-an",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
     ]
     subprocess.run(command, check=True)
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+        "-show_entries", "stream=nb_read_frames,avg_frame_rate,pix_fmt,duration",
+        "-of", "json", str(output),
+    ], text=True)
+    streams = json.loads(probe).get("streams", [])
+    if len(streams) != 1:
+        raise RuntimeError(f"Could not inspect encoded video: {probe}")
+    stream = streams[0]
+    expected = {
+        "nb_read_frames": str(count),
+        "avg_frame_rate": f"{fps}/1",
+        "pix_fmt": "yuv420p",
+    }
+    if any(stream.get(key) != value for key, value in expected.items()):
+        raise RuntimeError(f"Unexpected encoded video settings: {stream}")
+    expected_duration = count / fps
+    try:
+        actual_duration = float(stream["duration"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"Encoded video has no valid duration: {stream}") from error
+    if abs(actual_duration - expected_duration) > max(0.001, 0.5 / fps):
+        raise RuntimeError(
+            f"Encoded duration {actual_duration:.6f}s does not match {expected_duration:.6f}s"
+        )
 
 
 def main() -> None:
@@ -115,16 +152,14 @@ def main() -> None:
     parser.add_argument("--threshold", type=float, default=0.1)
     parser.add_argument("--step-rate", type=float, default=0.6)
     parser.add_argument("--device", default="AUTO", help="AUTO, CPU, or GPU")
-    parser.add_argument("--frames", default="", help="Optional 1-120 or 1,60,120; default all frames")
+    parser.add_argument("--frames", default="", help="Optional frame list/range; default all project frames")
     parser.add_argument("--resume", action="store_true", help="Skip existing PNGs (use only for the same project)")
     parser.add_argument("--encode", type=Path, help="Also encode a raw Cycles MP4 after all frames exist")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
     project = load_project(args.project)
     count = frame_count(project)
-    resolution = tuple(int(value) for value in args.res.lower().split("x"))
-    if len(resolution) != 2 or min(resolution) < 16:
-        raise ValueError("Resolution must be WIDTHxHEIGHT")
+    resolution = parse_resolution(args.res)
     frames_dir = args.out.resolve()
     frames_dir.mkdir(parents=True, exist_ok=True)
     archive_hash = sha256(args.zip)

@@ -32,7 +32,7 @@ It then calls the archive's `lighting.setup_camera(...)` with those values. This
 
 The Android editor accepts **1–60 seconds** and **1–240 fps**, including the 24, 30, and 60 fps shortcuts. Changing duration scales all keyframe times proportionally; changing FPS keeps their times unchanged. The project JSON carries `duration` and `fps`, and the wrapper renders `round(duration × fps)` frames.
 
-The zip's `scripts/finish.py` is fixed to 120 frames at 24 fps for a 5-second clip. The notebook therefore uses that original finishing pass only for **5 s / 24 fps**. Other timings automatically use the raw Cycles MP4 encoder, preserving the requested frame count and frame rate without editing the archived script. The archive's rigid 30° disk rotation is applied over the rendered clip, as in `animate.py` when its total frame count is changed; there is no new rotation control.
+The zip's `scripts/finish.py` is fixed to 120 frames at 24 fps for a 5-second clip and expects a 16:9 plate. The notebook therefore uses that original finishing pass only for **5 s / 24 fps with a 16:9 render**. Other timings or layouts automatically use the raw Cycles MP4 encoder. Its `ffprobe` check verifies the requested frame count, frame rate, pixel format, and duration without editing the archived script. The archive's rigid 30° disk rotation is applied over the rendered clip, as in `animate.py` when its total frame count is changed; there is no new rotation control.
 
 ## Render in Colab
 
@@ -50,7 +50,7 @@ blender -b --factory-startup --python render_camera.py -- \
   --res 640x360 --samples 4 --device AUTO
 ```
 
-The default notebook uses the archive's original `scripts/finish.py` pass after the true 3D frames have been rendered. Set `USE_ORIGINAL_FINISH = False` in the notebook to encode the Cycles frames directly instead. The original finishing pass is designed around the supplied plate; after a substantial reframing, inspect its registration before treating its output as the final art-directed result.
+The default notebook uses the archive's original `scripts/finish.py` pass after the true 3D frames have been rendered when its timing and 16:9 layout requirements are met. Set `USE_ORIGINAL_FINISH = False` in the notebook to encode the Cycles frames directly instead. Raw encoding is also used automatically for other timings/layouts and checks the resulting MP4 with `ffprobe`. The original finishing pass is designed around the supplied plate; after a substantial reframing, inspect its registration before treating its output as the final art-directed result.
 
 ## Preview limitation
 

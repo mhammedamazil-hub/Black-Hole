@@ -16,6 +16,7 @@ It does not edit the archive. The Android app defaults to Hold 1 frame: a rough
 source still with an optional 2D framing guide, not a true 3D render.
 
 Camera JSON supports 1-60 seconds and 1-240 fps. The original finish.py is only
-for 5 seconds at 24 fps; other timings automatically use raw Cycles encoding.
+for 5 seconds at 24 fps with a 16:9 render; other timings/layouts automatically
+use raw Cycles encoding with an ffprobe frame-count/FPS/duration check.
 
 See README.md in the repository's colab/ directory for details.
